@@ -81,7 +81,7 @@ public sealed class LocalizationLoader
         {
             string uiJsonPath = Path.Combine(_modDir, "Languages", "ui-zh-CN.json");
             UiTranslator.LoadFromFile(uiJsonPath);
-            Log($"Loaded UI dictionary: exact={UiTranslator.ExactCount}, prefixes={UiTranslator.PrefixCount}, suffixes={UiTranslator.SuffixCount}");
+            Log($"Loaded UI dictionary: exact={UiTranslator.ExactCount}, prefixes={UiTranslator.PrefixCount}, suffixes={UiTranslator.SuffixCount}, replaces={UiTranslator.ReplaceCount}");
         }
         catch (Exception ex)
         {
@@ -325,14 +325,28 @@ public sealed class LocalizationLoader
             FieldInfo? fontFilesField = typeof(KsaFontManager).GetField("_fontFiles", BindingFlags.NonPublic | BindingFlags.Static);
             if (fontFilesField?.GetValue(null) is string[] fontFiles)
             {
-                if (!fontFiles.Any(path => string.Equals(
+                bool alreadyFirst = fontFiles.Length > 0 && string.Equals(
+                    Path.GetFileNameWithoutExtension(fontFiles[0]),
+                    ChineseFontName,
+                    StringComparison.OrdinalIgnoreCase);
+                bool hasDuplicates = fontFiles.Count(path => string.Equals(
                     Path.GetFileNameWithoutExtension(path),
                     ChineseFontName,
-                    StringComparison.OrdinalIgnoreCase)))
+                    StringComparison.OrdinalIgnoreCase)) > 1;
+
+                if (!alreadyFirst || hasDuplicates)
                 {
-                    string[] updated = fontFiles.Append(fontPath).ToArray();
+                    // KSA.FontManager.RegenerateFonts swaps _fontFiles[0] <-> _fontFiles[FindIndex(fontName)]
+                    // before loading SmallFont from _fontFiles[idx]. Keep Chinese font at index 0 so the swap
+                    // is a no-op and SmallFont / tooltips also load NotoSansSC-Regular.ttf.
+                    string[] updated = new[] { fontPath }
+                        .Concat(fontFiles.Where(path => !string.Equals(
+                            Path.GetFileNameWithoutExtension(path),
+                            ChineseFontName,
+                            StringComparison.OrdinalIgnoreCase)))
+                        .ToArray();
                     fontFilesField.SetValue(null, updated);
-                    Log($"Registered '{fontPath}' into FontManager._fontFiles ({fontFiles.Length} -> {updated.Length}).");
+                    Log($"Pinned '{fontPath}' to index 0 of FontManager._fontFiles ({fontFiles.Length} -> {updated.Length}).");
                 }
             }
 
@@ -578,6 +592,17 @@ public sealed class LocalizationLoader
         Type? consoleStyleType = typeof(KsaProgram).Assembly.GetType("KSA.ConsoleStyle");
         FieldInfo? fontCacheFrameField = consoleStyleType?.GetField("_fontCacheFrame", BindingFlags.NonPublic | BindingFlags.Static);
         fontCacheFrameField?.SetValue(null, -1);
+
+        FieldInfo? consoleFontField = typeof(KsaFontManager).GetField("ConsoleFont", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        consoleFontField?.SetValue(null, chineseFont);
+
+        FieldInfo? consoleWindowField = typeof(KsaProgram).GetField("ConsoleWindow", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        object? consoleWindow = consoleWindowField?.GetValue(null);
+        if (consoleWindow is not null)
+        {
+            FieldInfo? windowFontPtrField = consoleWindow.GetType().GetField("FontPtr", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+            windowFontPtrField?.SetValue(consoleWindow, chineseFont);
+        }
     }
 
     private static void InitLogFile(string modDir)

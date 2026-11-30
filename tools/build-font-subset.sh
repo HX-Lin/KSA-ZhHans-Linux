@@ -66,27 +66,32 @@ static_font.save(out_path)
 print(f"Saved static font: {out_path}")
 PYEOF
 
-echo "Collecting Unicode code points from Languages/*.resx and Languages/*.json..."
+KSA_DIR="${KSA_DIR:-${HOME}/Games/Ahwoo/Kitten Space Agency}"
+echo "Collecting Unicode code points from Languages/*.resx, Languages/*.json, and KSA base fonts..."
 UNICODES_FILE="${FONT_SOURCE_DIR}/unicodes.txt"
-python3 - "${PROJECT_ROOT}/Languages" "${UNICODES_FILE}" <<'PYEOF'
+python3 - "${PROJECT_ROOT}/Languages" "${UNICODES_FILE}" "${FULL_STATIC_FONT}" "${KSA_DIR}" <<'PYEOF'
 import glob
 import json
 import os
 import sys
 import xml.etree.ElementTree as ET
+from fontTools.ttLib import TTFont
 
-lang_dir, out_file = sys.argv[1], sys.argv[2]
+lang_dir, out_file, full_font_path, ksa_dir = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 codepoints = set()
 
 ranges = [
     (0x0020, 0x007E),
     (0x00A0, 0x024F),
+    (0x0370, 0x03FF),
     (0x2000, 0x209F),
     (0x2100, 0x214F),
     (0x2190, 0x21FF),
     (0x2200, 0x22FF),
     (0x2300, 0x23FF),
+    (0x2500, 0x259F),
     (0x25A0, 0x25FF),
+    (0x2600, 0x27BF),
     (0x3000, 0x303F),
     (0xFF01, 0xFF60),
 ]
@@ -113,17 +118,27 @@ for jf in json_files:
         if isinstance(val, str):
             for ch in val:
                 codepoints.add(ord(ch))
-    for section in ("prefixes", "suffixes"):
+    for section in ("prefixes", "suffixes", "replaces"):
         for pair in payload.get(section, []):
             if isinstance(pair, list) and len(pair) >= 2 and isinstance(pair[1], str):
                 for ch in pair[1]:
                     codepoints.add(ord(ch))
 
+full_cmap = TTFont(full_font_path).getBestCmap() or {}
+union_added = 0
+for font_name in ("JetBrainsMono-Regular.ttf", "3270-Regular.ttf"):
+    base_ttf = os.path.join(ksa_dir, "Content", "Core", font_name)
+    if os.path.exists(base_ttf):
+        for cp in (TTFont(base_ttf).getBestCmap() or {}):
+            if cp in full_cmap and cp not in codepoints:
+                codepoints.add(cp)
+                union_added += 1
+
 spec = ",".join(f"U+{cp:04X}" for cp in sorted(codepoints))
 with open(out_file, "w", encoding="utf-8") as f:
     f.write(spec)
 
-print(f"Collected {len(codepoints)} unique code points from {len(resx_files)} RESX and {len(json_files)} UI JSON file(s).")
+print(f"Collected {len(codepoints)} unique code points (including {union_added} symbol/glyph points from KSA base fonts).")
 PYEOF
 
 rm -f "${TMP_FONT}"

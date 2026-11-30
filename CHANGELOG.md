@@ -2,6 +2,16 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.5.0-linux.1 - 2026-11-30
+
+- **彻底修复中文界面乱码与 `????` 缺失字形**：
+  - **修复 Tooltip 与 `SmallFont` 乱码**：`KSA.FontManager.RegenerateFonts()` 会将 `_fontFiles[0]` 与目标字体位置对调并从下标加载 `SmallFont`（工具提示及 `TargetTrackWindow`/`GroundTrackWindow` 等小号文字）。`RegenerateFontsPrefix` 现将 `NotoSansSC-Regular.ttf` 固定置于 `_fontFiles[0]`，使小号字体与全部悬停提示原生加载中文字体；同时将 `FontManager.ConsoleFont` 与 `Program.ConsoleWindow.FontPtr` 一并指向 `NotoSansSC-Regular`。
+  - **消除 `ImString.SharedStorage` 环形缓冲区覆写乱码**：`UiTranslator` 改用持久不可变以 `\0` 结尾的 UTF-8 `byte[]` 缓存构造 `ImString`（`ToSafeImString`），彻底杜绝在多字符串控件（`MenuItem`、`BeginCombo`、`InputTextWithHint`、`LabelText`）中覆盖共享环形缓冲区导致的乱码。
+  - **补全希腊字母、制表符与原版符号字形**：`tools/build-font-subset.sh` 现同步收入 `replaces` 译文、希腊字母 / 制表符 / 符号区段以及原版 `JetBrainsMono-Regular.ttf` 与 `3270-Regular.ttf` 中受 `NotoSansSC` 支持的全部符号。
+- **补全多行动态拼装语句与 XML 数据汉化（[ui-zh-CN.json](Languages/ui-zh-CN.json) 扩充至 1,592 条规则）**：
+  - 新增 `replaces` 短语级局部替换引擎，覆盖 `ConfigOnStartPopup` 显存提示、`CrewPortraitPanel` 宇航服与辐射剂量多行提示、`LifeSupportWindow` / `LifeSupportForecast`、`SpaceWeatherWindow`、`KittenRosterWindow` 辐射提示、`VehicleEditor` 居住舱储物说明以及 `MissionPicker` 等动态拼接长句。
+  - 新增 `Volatiles.xml`（43 条推进剂与挥发物说明）、`SolidPropellants.xml`（6 条固体推进剂说明）、`Destinations.xml` 以及剩余玩家可见 `u8` 词条（`Program`、`Vehicle`、`GameAudio`、`IOrbiter`、`kFS` IDE 等）。
+
 ## 0.4.0-linux.1 - 2026-11-30
 
 - **覆盖所有未汉化文字来源（UTF-8 `u8` 字面量 + `EnumCollections` + 游戏数据名称 + 辅助字体别名）**：

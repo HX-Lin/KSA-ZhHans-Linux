@@ -5,7 +5,7 @@
 本项目借鉴并致敬了面向 Windows 平台的 [GaiusCassiusLonginus/KSA-ZhHans](https://github.com/GaiusCassiusLonginus/KSA-ZhHans)（MIT License），并针对原生 Linux 版 KSA 与最新游戏本地化语言表做了完整适配与重写：
 
 > [!IMPORTANT]
-> 本 Mod 已覆盖 `KSA v2026.11.25.5949` 的全部 **389 条** `KSA.LStrings` 本地化文本，并通过 `Lib.Harmony 2.4.3` 运行时 IL 注入补充翻译游戏内 **1,400+ 条**文本（涵盖 C# UTF-8 `u8` 顶部菜单栏、`EnumCollections` 全部 110 项键位与下拉选项、启动配置、欢迎弹窗、暂停菜单、星图控制、轨道转移规划器、飞行器编辑器、生命维持、花名册，以及官方星系/部件/天体名称）。由 `Gauges.xml` 专用像素着色器绘制的仪表盘固定短标签暂保留原版英文。
+> 本 Mod 已覆盖 `KSA v2026.11.25.5949` 的全部 **389 条** `KSA.LStrings` 本地化文本，并通过 `Lib.Harmony 2.4.3` 运行时 IL 注入补充翻译游戏内 **1,590+ 条**文本（涵盖 `u8` 顶部菜单栏、`EnumCollections` 110 项键位与下拉选项、动态拼接多行提示、`Volatiles` / `SolidPropellants` / 星系 / 部件 / 天体名称）。由 `Gauges.xml` 专用像素着色器绘制的仪表盘固定短标签暂保留原版英文。
 
 ## 兼容性
 
@@ -14,7 +14,7 @@
 | KSA | `v2026.11.25.5949`（Linux x86_64 原生版） |
 | 注入方式 | `.NET 10 DOTNET_STARTUP_HOOKS` / `KSA.runtimeconfig.json` + `Lib.Harmony 2.4.3` |
 | 目标框架 | `.NET 10.0` |
-| Mod 版本 | `0.4.0-linux.1` |
+| Mod 版本 | `0.5.0-linux.1` |
 
 ## 特性与 Linux 适配说明
 
@@ -22,9 +22,9 @@
    `StarMap` 目前仅提供 Windows 发行版（`StarMap.exe`）。由于 Linux 版 KSA 基于 .NET 10 运行且支持 Startup Hooks，本项目直接加载 `KSA-ZhHans.Loader.dll` 与同目录的 `0Harmony.dll`（MIT License），不修改 `KSA.dll`、`Content/Core` 原始资源或存档。
 2. **双层汉化引擎（389 条 `LStrings` + Harmony 全界面 ImGui 拦截）**：
    - **官方本地化层（`Languages/zh-CN.resx`）**：完整翻译官方 `en-US.resx` 已导出的 144 条与 `KSA.dll` 内置其余 245 条 `KSA.LStrings`，挂载于 `KSA.Languages.OnApplicationStart` 与 `KSA.ModLibrary.PrepareAll`。
-   - **Harmony ImGui 运行时层（`Languages/ui-zh-CN.json`）**：通过 `ImGui`、`ImDrawListExtensions.AddText`、`ImFontExtensions` 与 `KSA.StringTokenParser.Parse` 补全顶部菜单栏、启动配置、欢迎弹窗、暂停菜单、全部 110 项键位名称与设置下拉选项、星图视图、轨道转移规划器、飞行器编辑器、生命维持、花名册与星系/部件/天体名称；自动保留前导空格及 ImGui `###id`/`##id` 以兼容窗口布局保存。
-3. **首帧（Frame-0）中文字体激活与辅助字体别名**：
-   - 主线程同步挂载 `KSA.FontManager.RegenerateFonts()` 前/后置钩子，在渲染器初始化第 0 帧即向 `FontManager._fontFiles` 与 `FontFiles` 注册 `NotoSansSC-Regular.ttf`，并将 `ConsoleStyle` 使用的 `MilSpec33558`、`3270-Regular` 与 `BrutalDefault` 别名为 `NotoSansSC-Regular` 并重置 `ConsoleStyle._fontCacheFrame`。
+   - **Harmony ImGui 运行时层（`Languages/ui-zh-CN.json`）**：支持精确、前导空格/冒号、前缀、后缀与局部短语（`replaces`）五级匹配，基于不可变 `\0` 结尾 UTF-8 缓存构造 `ImString`（绕过 `ImString.SharedStorage` 环形覆写），兼容 Dear ImGui `###id`/`##id` 与多行提示。
+3. **首帧（Frame-0）全字体链路汉化与符号保真**：
+   - 主线程同步挂载 `KSA.FontManager.RegenerateFonts()` 钩子，将 `NotoSansSC-Regular.ttf` 固定于 `_fontFiles[0]`（确保主字体与 `SmallFont` / Tooltip 均加载中文字体），并将 `MilSpec33558`、`3270-Regular`、`BrutalDefault` 与 `ConsoleFont` 别名为 `NotoSansSC-Regular`，同时并入原版字体符号与希腊字母字形避免乱码或问号。
    - 若字体指针校验失败，自动回退到 `JetBrainsMono-Regular` 防止界面崩溃。
 4. **子进程安全与清单开关**：
    - `StartupHook.Initialize()` 会检查入口程序集名称是否为 `KSA`，不会在 `Brutal.Monitor.Subprocess` 等子进程中误加载。

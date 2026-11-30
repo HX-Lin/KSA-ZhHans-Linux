@@ -1316,7 +1316,126 @@
     "Sirius B": "天狼星 B",
     "SiriusB": "天狼星 B",
     "Epsilon Eridani": "天苑四（波江座 ε）",
-    "EpsilonEridani": "天苑四（波江座 ε）"
+    "EpsilonEridani": "天苑四（波江座 ε）",
+    "Ammonia": "液氨（NH3）",
+    "Antihydrogen": "反氢",
+    "Argon": "氩气",
+    "Carbon Dioxide": "二氧化碳",
+    "Carbon Monoxide": "一氧化碳",
+    "Ethanol": "乙醇",
+    "HTP": "高浓度过氧化氢（HTP）",
+    "HTP (High-Test Peroxide)": "高浓度过氧化氢（HTP）",
+    "Helium": "氦气",
+    "Hydrazine": "肼（联氨）",
+    "Hydrogen": "液氢",
+    "Kerosene": "煤油（RP-1）",
+    "Krypton": "氪气",
+    "MMH": "一甲基肼（MMH）",
+    "MMH (Monomethylhydrazine)": "一甲基肼（MMH）",
+    "Methane": "甲烷",
+    "NTO": "四氧化二氮（NTO）",
+    "NTO (Nitrogen Tetroxide)": "四氧化二氮（NTO）",
+    "Nitrogen": "氮气",
+    "Oxygen": "液氧",
+    "Sulfur Dioxide": "二氧化硫",
+    "Xenon": "氙气",
+    "A cheap, easily handled fuel that burns cool enough to spare chamber walls, at the cost of modest performance.": "一种价格低廉、易于储存处理的燃料，燃烧温度较低可保护燃烧室壁，代价是比冲表现一般。",
+    "A cheap, inert gas for pressurization and cold-gas thrusters where helium's low mass isn't worth the cost.": "一种廉价惰性气体，用于储箱增压以及无需追求氦气极低分子量的冷气推进器。",
+    "A cheaper, denser alternative to xenon for ion thrusters, trading some efficiency for cost.": "离子推进器中比氙气更廉价且密度更高的替代工质，以部分效率换取成本优势。",
+    "A choking volcanic gas most frequently used to create sulfuric acid.": "一种刺鼻的火山气体，最常用于制取硫酸。",
+    "A dense, cheap noble gas for cold-gas or electric thrusters where storage density beats efficiency.": "一种高密度、低成本的惰性气体，适用于注重储箱容积而非极致比冲的冷气或电推进系统。",
+    "A dense, cheap, room-temperature fuel that keeps stages compact, at the cost modest performance.": "一种常温高密度廉价燃料，可保持箭体紧凑，但比冲适中。",
+    "A dense, clean-burning cryogen that resists coking and can be made in-situ.": "一种高密度、燃烧洁净的低温燃料，不易结焦且可原位制备。",
+    "A flammable combustion by-product; rarely chosen deliberately, but a usable in-situ fuel.": "一种可燃的燃烧副产物；通常不会主动选用，但可作为原位制取的可用燃料。",
+    "A storable (but highly toxic) hypergolic fuel that ignites on contact with its oxidizer, favored for reliable spacecraft engines and RCS.": "一种可常温长期储存（但剧毒）的自燃燃料，遇氧化剂即燃，常用于高可靠性航天器主引擎和 RCS。",
+    "An inert monatomic gas; its light weight and total non-reactivity make it the standard tank pressurant.": "一种惰性单原子气体；质量极轻且完全不反应，是航天器标准的储箱增压气体。",
+    "Dense, inert, and easily gathered in-situ, making it a convenient if low-performance reaction mass.": "密度高、化学惰性且易于原位采集，适合作为比冲较低但获取便利的推进工质。",
+    "Extremely concentrated hydrogen peroxide; a storable oxidizer and monopropellant that is less toxic than hydrazine.": "高浓度过氧化氢；一种可常温储存且毒性低于肼类的氧化剂兼单组元推进剂。",
+    "Storable and hydrogen-rich, a compromise reaction mass when cryogenic hydrogen is impractical.": "可常温储存且富含氢元素的工质，在不便使用深冷液氢时作为折中选择。",
+    "Storable and usable as a catalytic monopropellant, though highly toxic.": "可常温储存，可用作催化分解单组元推进剂，但毒性极高。",
+    "The antiparticle twin of hydrogen which annihilates with ordinary matter.": "氢的反粒子对应物，与普通物质接触时会发生湮灭反应释放巨大能量。",
+    "The lightest fuel, giving the highest exhaust velocity, but its deep cryogenic storage and low density are costly.": "最轻的化学燃料，能提供最高排气速度，但深冷存储与极低密度带来较高结构代价。",
+    "The premier ion-thruster propellant - dense and easily ionized - but rare and expensive.": "顶级离子推进器工质——密度高且极易电离——但稀缺且昂贵。",
+    "The standard oxidizer: high-performance and non-toxic, though it must be kept cryogenic.": "标准低温氧化剂：高性能且无毒，但需深冷保存。",
+    "The standard storable oxidizer, igniting hypergolically with hydrazine fuels; toxic and corrosive.": "标准可常温储存氧化剂，与肼类燃料接触即自燃；具有毒性和强腐蚀性。",
+    "Vital for life support, abundantly available, may be used as reaction mass in a pinch.": "生命维持的关键物资，来源丰富，紧急情况下也可作推进工质使用。",
+    "APCP": "复合固体推进剂（APCP）",
+    "APCP (Ammonium Perchlorate Composite Propellant)": "高氯酸铵复合固体推进剂（APCP）",
+    "Double-Base": "双基固体推进剂",
+    "Double-Base (Nitrocellulose/Nitroglycerin)": "双基固体推进剂（硝化纤维素/硝化甘油）",
+    "High-thrust storable solid propellant; the natural choice for large solid rocket motors.": "高推力可储存固体推进剂，大型固体助推火箭的自然之选。",
+    "Lower-performance solid propellant than APCP, but easier to manufacture; burns consistently and cleanly.": "比冲低于 APCP，但更易于制造、燃烧稳定且洁净。",
+    "Maria": "月海",
+    "Any Parent": "任意父天体",
+    "Any Body Count": "天体总数",
+    "Planet Index": "行星索引",
+    "Vessel": "飞行器",
+    "Star Sprites": "恒星精灵图",
+    "Distant Spheres": "远距天体球体",
+    "Texture UV": "纹理 UV",
+    "Audio Debug": "音频调试",
+    "Playing Sounds": "正在播放音频",
+    "Positions: OFF": "位置追踪：关",
+    "Positions: ON": "位置追踪：开",
+    "Draft": "设计草图",
+    "Sleep Energy": "休眠能耗",
+    "Terrain Mode": "地形模式",
+    "Stay": "停留",
+    "Third": "第三象限",
+    "Fourth": "第四象限",
+    "Second": "第二象限",
+    "Rotation": "旋转",
+    "Draw Axes": "绘制坐标轴",
+    "Show SOI": "显示引力作用球（SOI）",
+    "galactic centre": "银心",
+    "north galactic pole": "北银极",
+    "south galactic pole": "南银极",
+    "Nearby Vehicle": "附近飞行器",
+    "Altitude gate for an armed chute.": "待命降落伞的开伞高度阈值。",
+    "kFS ON": "kFS 运行中",
+    "Pause the numbers (the program keeps running)": "暂停统计刷新（程序继续运行）",
+    "Resume the numbers": "恢复统计刷新",
+    "no ticks yet": "尚无计时周期",
+    "no image loaded": "未加载程序镜像",
+    "per tick": "每周期",
+    "mean": "均值",
+    "peak": "峰值",
+    "the machine": "虚拟机本体",
+    "dispatch on the vehicle worker, wall time by zone": "飞行器工作线程分区的挂钟耗时",
+    "the bench is not dispatched: target a vehicle": "测试台未连接飞行器：请先选定目标飞行器",
+    "smooth": "平滑采样",
+    "off (one dispatch)": "关闭（单次调度）",
+    "no dispatch has run a tick yet": "尚未完成任何调度周期",
+    "the editor and the process": "编辑器与进程开销",
+    "not drawn yet": "尚未绘制",
+    "SRAM": "静态内存（SRAM）",
+    "A new file in the open file's project, or in a new project named after it when none is open.": "在当前项目下新建文件，若未打开文件则以其命名创建新项目。",
+    "Every kVM instruction: encoding, stack effect, what it does and its cycles on each core.": "查看全部 kVM 指令的编码、栈效果、功能及各核心周期开销。",
+    "Every syscall: the kC call, the kASM symbol and push order, mode, cost and what it does.": "查看全部系统调用的 kC 接口、kASM 符号、入栈顺序、模式与开销。",
+    "Copies the example into the workspace and opens it. Files already there are kept.": "将示例复制到工作区并打开（已存在的同名文件将保留）。",
+    "bench": "测试台",
+    "vehicle (none controlled)": "飞行器（当前未受控）",
+    "Where Upload puts the file, and what play, stop and reset act on: the bench or the vehicle you control. Switching doesn't upload or stop anything.": "选择上传目标以及运行/停止/重置作用对象：测试台或受控飞行器。切换不会立即上传或中断运行。",
+    "Upload: save, build and put the file on the target": "上传：保存、编译并将程序写入目标设备",
+    "Pause (a vehicle's computer can't pause: stop returns the vehicle to its flight computer)": "暂停（飞行器计算机不可暂停；停止将交还控制权给默认飞控）",
+    "changed on disk; Revert loads the new text": "磁盘文件已更改；点击“还原”加载最新内容",
+    "no diagnostics": "无诊断问题",
+    "no build yet: Save or Build": "尚未编译：请先保存或点击编译",
+    "the last build failed: see Diagnostics": "上次编译失败：请查看“诊断”分页",
+    "no build yet": "尚未编译",
+    "Immediate": "立即数",
+    "Stack": "栈变化",
+    "Result": "返回值",
+    "Mode": "模式",
+    "Pause the profiler table (the program keeps running)": "暂停性能表刷新（程序继续运行）",
+    "Resume the profiler table": "恢复性能表刷新",
+    "Pause the scope (the program keeps running)": "暂停示波器采样（程序继续运行）",
+    "Resume the scope": "恢复示波器采样",
+    "no NaN since reset": "自重置以来未出现 NaN",
+    "click to go to the line": "点击跳转至该行",
+    "nothing loaded": "未加载程序",
+    "waiting for a snapshot": "等待内存快照",
+    "Copies the whole table, ignoring the filter, to the clipboard as comma-separated values.": "忽略过滤条件，将整张表复制为 CSV 文本到剪贴板。"
   },
   "prefixes": [
     [
@@ -1680,6 +1799,272 @@
     [
       " meal",
       " 份餐食"
+    ]
+  ],
+  "replaces": [
+    [
+      "Some systems may require more Video Memory (VRAM) than others due to texture size for color and heightmap data, and may not be available or crash the game if you do not have enough VRAM available.",
+      "不同星系因颜色与高度图纹理尺寸差异，对显存（VRAM）的占用不同；若显存不足，部分星系可能无法使用或导致游戏崩溃。"
+    ],
+    [
+      " Reported usage and budget: ~",
+      " 已报告显存占用与预算：~"
+    ],
+    [
+      "\nReceiving ",
+      "\n正在接收 "
+    ],
+    [
+      "\nHealing ",
+      "\n正在恢复 "
+    ],
+    [
+      "\nNet ",
+      "\n净变化 "
+    ],
+    [
+      "\nLethal in ",
+      "\n致死倒计时："
+    ],
+    [
+      "\nRadiation sickness in ",
+      "\n辐射病倒计时："
+    ],
+    [
+      "\nRising ",
+      "\n上升中 "
+    ],
+    [
+      "\nNever heals",
+      "\n永久累计（不会自愈）"
+    ],
+    [
+      "\nCO₂ Scrubber ",
+      "\n二氧化碳吸附剂 "
+    ],
+    [
+      "\nWater ",
+      "\n饮水 "
+    ],
+    [
+      "\nFood ",
+      "\n食物 "
+    ],
+    [
+      "\nCarrying ",
+      "\n正携带 "
+    ],
+    [
+      " meals, ",
+      " 份餐食，"
+    ],
+    [
+      " meal, ",
+      " 份餐食，"
+    ],
+    [
+      " CO₂ canisters",
+      " 个二氧化碳吸附罐"
+    ],
+    [
+      " CO₂ canister",
+      " 个二氧化碳吸附罐"
+    ],
+    [
+      " in reserve",
+      " 备用"
+    ],
+    [
+      "Suit: ",
+      "宇航服："
+    ],
+    [
+      " · Enough for its legs",
+      " · 足够完成全程航段"
+    ],
+    [
+      " · Not used on this mission",
+      " · 本次任务未使用"
+    ],
+    [
+      " · behind a closed hatch",
+      " · 被关闭的舱门阻隔"
+    ],
+    [
+      " · open hatch",
+      " · 舱门已开启"
+    ],
+    [
+      " · EVA only",
+      " · 仅限舱外活动（EVA）"
+    ],
+    [
+      " · Storage ",
+      " · 存储容量 "
+    ],
+    [
+      " · no crew",
+      " · 无乘员"
+    ],
+    [
+      " · Zone ",
+      " · 区域 "
+    ],
+    [
+      " · room for ",
+      " · 剩余容纳空间 "
+    ],
+    [
+      " runs out in ",
+      " 将耗尽于 "
+    ],
+    [
+      " runs out at ",
+      " 耗尽时刻："
+    ],
+    [
+      " more storage",
+      " 更多存储空间"
+    ],
+    [
+      " kittens (every seat)",
+      " 只小猫（全满座估算）"
+    ],
+    [
+      " kitten (every seat)",
+      " 只小猫（全满座估算）"
+    ],
+    [
+      " assigned",
+      " 已分配"
+    ],
+    [
+      " before ",
+      "（在 "
+    ],
+    [
+      " ends",
+      " 结束前）"
+    ],
+    [
+      " each",
+      " /每人"
+    ],
+    [
+      " left",
+      " 剩余"
+    ],
+    [
+      ", rising, maximum in ",
+      "，正在上升，峰值约在 "
+    ],
+    [
+      ", falling, minimum in ",
+      "，正在下降，谷值约在 "
+    ],
+    [
+      ", arriving in ",
+      "，预计到达倒计时 "
+    ],
+    [
+      " a day",
+      " /天"
+    ],
+    [
+      " ago",
+      " 前"
+    ],
+    [
+      "CME from ",
+      "日冕物质抛射来自 "
+    ],
+    [
+      "CME at ",
+      "日冕物质抛射速度 "
+    ],
+    [
+      "Radiation dose that heals over time, with a half-life of ",
+      "随时间消退的急性辐射剂量，飞行中半衰期为 "
+    ],
+    [
+      " days in flight ",
+      " 天，"
+    ],
+    [
+      " days resting at home.\n",
+      " 天（基地休养）。\n"
+    ],
+    [
+      " Sv a kitten has radiation sickness and is grounded until it heals below ",
+      " Sv 时小猫会患上辐射病，需禁飞至恢复到 "
+    ],
+    [
+      " Sv.\n",
+      " Sv 以下。\n"
+    ],
+    [
+      " Sv it dies.",
+      " Sv 时小猫将死亡。"
+    ],
+    [
+      "Every radiation dose a kitten has ever received. It never heals.\n",
+      "小猫生涯承受的所有辐射剂量总和（永久累计，不会消退）。\n"
+    ],
+    [
+      " Sv a kitten finishes its current flight and then retires.",
+      " Sv 时，小猫将在完成当前任务后退役。"
+    ],
+    [
+      "How long a kitten needs resting at home for its acute dose to heal away.\n",
+      "小猫返回基地休养至急性剂量消退所需的天数。\n"
+    ],
+    [
+      "A kitten with radiation sickness can fly again sooner, once its acute dose is below ",
+      "患辐射病的小猫只要急性剂量降至 "
+    ],
+    [
+      "Meals stowed in this habitat. Each kitten eats ",
+      "本居住舱存放的餐食份数。每只小猫每天消耗 "
+    ],
+    [
+      " a day, and each meal weighs ",
+      " 份，每份餐食重 "
+    ],
+    [
+      "CO₂ scrubber canisters stowed in this habitat. Each one scrubs ",
+      "本居住舱存放的二氧化碳吸附罐数量。每个可净化 "
+    ],
+    [
+      " kitten-days and weighs ",
+      " 小猫·天，单罐重 "
+    ],
+    [
+      " · tanks fit ",
+      " · 储箱可装 "
+    ],
+    [
+      " · mission needs ",
+      " · 任务需求 "
+    ],
+    [
+      ": holds ",
+      "：当前携带 "
+    ],
+    [
+      ": add a tank and set its Role Affinity to ",
+      "：请添加储箱并将其用途亲和度设为 "
+    ],
+    [
+      " isn't in this star system.",
+      " 不在当前星系内。"
+    ],
+    [
+      "A flyby of ",
+      "对 "
+    ],
+    [
+      " can't come straight back. Pick Orbit, Land or One way.",
+      " 的飞掠任务无法直接往返，请选择入轨、着陆或单程方案。"
     ]
   ]
 }

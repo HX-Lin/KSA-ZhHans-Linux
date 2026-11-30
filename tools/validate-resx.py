@@ -256,7 +256,7 @@ def main() -> int:
                     errors.append(f"{args.ui_json}: exact key '{k}' contains forbidden U+2082")
                 ui_values.append((f"exact:{k}", v))
 
-        for section in ("prefixes", "suffixes"):
+        for section in ("prefixes", "suffixes", "replaces"):
             for idx, pair in enumerate(ui_data.get(section, [])):
                 if not isinstance(pair, list) or len(pair) < 2 or not all(isinstance(x, str) for x in pair[:2]):
                     errors.append(f"{args.ui_json}: {section}[{idx}] must be a 2-string array")

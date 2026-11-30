@@ -11,16 +11,20 @@ namespace KSAZhHans.Loader
     internal static class UiTranslator
     {
         private static readonly ConcurrentDictionary<string, string> _compositeCache = new(StringComparer.Ordinal);
+        private static readonly ConcurrentDictionary<string, byte[]> _utf8Cache = new(StringComparer.Ordinal);
         private const int MaxCompositeCacheEntries = 4096;
+        private const int MaxUtf8CacheEntries = 8192;
 
         private static Dictionary<string, string> _exact = new(StringComparer.Ordinal);
         private static (string From, string To)[] _prefixes = Array.Empty<(string, string)>();
         private static (string From, string To)[] _suffixes = Array.Empty<(string, string)>();
+        private static (string From, string To)[] _replaces = Array.Empty<(string, string)>();
         private static volatile bool _loaded;
 
         public static int ExactCount => _exact.Count;
         public static int PrefixCount => _prefixes.Length;
         public static int SuffixCount => _suffixes.Length;
+        public static int ReplaceCount => _replaces.Length;
 
         public static void LoadFromFile(string jsonPath)
         {
@@ -34,6 +38,7 @@ namespace KSAZhHans.Loader
             JsonElement root = doc.RootElement;
 
             var exact = new Dictionary<string, string>(StringComparer.Ordinal);
+            var utf8Cache = new ConcurrentDictionary<string, byte[]>(StringComparer.Ordinal);
             if (root.TryGetProperty("exact", out JsonElement exactElem) && exactElem.ValueKind == JsonValueKind.Object)
             {
                 foreach (JsonProperty prop in exactElem.EnumerateObject())
@@ -44,6 +49,7 @@ namespace KSAZhHans.Loader
                         if (!string.IsNullOrEmpty(val))
                         {
                             exact[prop.Name] = val;
+                            utf8Cache.TryAdd(val, Encoding.UTF8.GetBytes(val + "\0"));
                         }
                     }
                 }
@@ -51,14 +57,22 @@ namespace KSAZhHans.Loader
 
             var prefixes = ReadPairArray(root, "prefixes");
             var suffixes = ReadPairArray(root, "suffixes");
+            var replaces = ReadPairArray(root, "replaces");
 
             Array.Sort(prefixes, (a, b) => b.From.Length.CompareTo(a.From.Length));
             Array.Sort(suffixes, (a, b) => b.From.Length.CompareTo(a.From.Length));
+            Array.Sort(replaces, (a, b) => b.From.Length.CompareTo(a.From.Length));
 
             _exact = exact;
             _prefixes = prefixes;
             _suffixes = suffixes;
+            _replaces = replaces;
             _compositeCache.Clear();
+            _utf8Cache.Clear();
+            foreach (var kv in utf8Cache)
+            {
+                _utf8Cache.TryAdd(kv.Key, kv.Value);
+            }
             _loaded = true;
         }
 
@@ -86,6 +100,25 @@ namespace KSAZhHans.Loader
             return list.ToArray();
         }
 
+        internal static ImString ToSafeImString(string s)
+        {
+            if (string.IsNullOrEmpty(s))
+            {
+                return ImString.Empty;
+            }
+
+            if (!_utf8Cache.TryGetValue(s, out byte[]? buf))
+            {
+                buf = Encoding.UTF8.GetBytes(s + "\0");
+                if (_utf8Cache.Count < MaxUtf8CacheEntries)
+                {
+                    _utf8Cache.TryAdd(s, buf);
+                }
+            }
+
+            return new ImString(new ReadOnlySpan<byte>(buf, 0, buf.Length - 1));
+        }
+
         public static void TranslateDisplay(ref ImString text)
         {
             if (!_loaded || text.IsNull() || text.IsEmpty)
@@ -102,7 +135,7 @@ namespace KSAZhHans.Loader
             string raw = text.ToString();
             if (TryTranslateVisible(raw, out string translated))
             {
-                text = translated;
+                text = ToSafeImString(translated);
             }
         }
 
@@ -131,7 +164,7 @@ namespace KSAZhHans.Loader
                 string visible = raw[..tripleIdx];
                 if (TryTranslateVisible(visible, out string translated))
                 {
-                    label = translated + raw[tripleIdx..];
+                    label = ToSafeImString(translated + raw[tripleIdx..]);
                 }
                 return;
             }
@@ -147,7 +180,7 @@ namespace KSAZhHans.Loader
                 string visible = raw[..doubleIdx];
                 if (TryTranslateVisible(visible, out string translated))
                 {
-                    label = translated + raw[doubleIdx..];
+                    label = ToSafeImString(translated + raw[doubleIdx..]);
                 }
                 return;
             }
@@ -155,7 +188,7 @@ namespace KSAZhHans.Loader
             if (TryTranslateVisible(raw, out string fullTranslated))
             {
                 // Preserve exact Dear ImGui widget/window ID when no explicit ##/### suffix existed.
-                label = fullTranslated + "###" + raw;
+                label = ToSafeImString(fullTranslated + "###" + raw);
             }
         }
 
@@ -249,7 +282,7 @@ namespace KSAZhHans.Loader
                 var (from, to) = _prefixes[i];
                 if (text.StartsWith(from, StringComparison.Ordinal))
                 {
-                    string rest = ApplySuffix(text[from.Length..]);
+                    string rest = ApplyReplaces(ApplySuffix(text[from.Length..]));
                     translated = to + rest;
                     return true;
                 }
@@ -258,7 +291,14 @@ namespace KSAZhHans.Loader
             string suffixed = ApplySuffix(text);
             if (!ReferenceEquals(suffixed, text))
             {
-                translated = suffixed;
+                translated = ApplyReplaces(suffixed);
+                return true;
+            }
+
+            string replaced = ApplyReplaces(text);
+            if (!ReferenceEquals(replaced, text))
+            {
+                translated = replaced;
                 return true;
             }
 
@@ -278,6 +318,26 @@ namespace KSAZhHans.Loader
             }
 
             return text;
+        }
+
+        private static string ApplyReplaces(string text)
+        {
+            if (_replaces.Length == 0 || string.IsNullOrEmpty(text))
+            {
+                return text;
+            }
+
+            string current = text;
+            for (int i = 0; i < _replaces.Length; i++)
+            {
+                var (from, to) = _replaces[i];
+                if (current.Contains(from, StringComparison.Ordinal))
+                {
+                    current = current.Replace(from, to, StringComparison.Ordinal);
+                }
+            }
+
+            return current;
         }
 
         private static bool MayContainAsciiLetter(ReadOnlySpan<byte> utf8)
