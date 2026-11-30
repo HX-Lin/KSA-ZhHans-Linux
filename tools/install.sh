@@ -3,11 +3,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd)"
+KSA_DIR="${KSA_DIR:-${HOME}/Games/Ahwoo/Kitten Space Agency}"
 KSA_USER_DIR="${KSA_USER_DIR:-${HOME}/Documents/My Games/Kitten Space Agency}"
 KSA_MODS_DIR="${KSA_MODS_DIR:-${KSA_USER_DIR}/mods}"
 TARGET_MOD_DIR="${KSA_MODS_DIR}/KSA-ZhHans"
 MANIFEST_FILE="${KSA_USER_DIR}/manifest.toml"
 CREATE_DESKTOP=0
+PATCH_RUNTIMECONFIG=0
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -15,12 +17,17 @@ while [[ $# -gt 0 ]]; do
             CREATE_DESKTOP=1
             shift
             ;;
+        --runtimeconfig)
+            PATCH_RUNTIMECONFIG=1
+            shift
+            ;;
         -h|--help)
             cat <<'EOF'
-Usage: ./tools/install.sh [--desktop]
+Usage: ./tools/install.sh [--desktop] [--runtimeconfig]
 
 Options:
-  --desktop    Create ~/.local/share/applications/ksa-zh-hans.desktop
+  --desktop          Create ~/.local/share/applications/ksa-zh-hans.desktop
+  --runtimeconfig    Configure STARTUP_HOOKS in KSA.runtimeconfig.json so Ahwoo / direct KSA launches load the mod automatically
 EOF
             exit 0
             ;;
@@ -105,6 +112,47 @@ with open(path, "w", encoding="utf-8", newline="") as f:
 
 print(f"Manifest ({path}): {status}.")
 PYEOF
+
+if [[ "${PATCH_RUNTIMECONFIG}" -eq 1 ]]; then
+    RUNTIMECONFIG_FILE="${KSA_DIR}/KSA.runtimeconfig.json"
+    LOADER_DLL="${TARGET_MOD_DIR}/KSA-ZhHans.Loader.dll"
+    if [[ ! -f "${RUNTIMECONFIG_FILE}" ]]; then
+        echo "Error: KSA.runtimeconfig.json not found at '${RUNTIMECONFIG_FILE}'." >&2
+        echo "Set KSA_DIR=/path/to/Kitten\\ Space\\ Agency and try again." >&2
+        exit 1
+    fi
+
+    if [[ ! -f "${RUNTIMECONFIG_FILE}.bak" ]]; then
+        cp -p "${RUNTIMECONFIG_FILE}" "${RUNTIMECONFIG_FILE}.bak"
+        echo "Backed up original runtimeconfig to: ${RUNTIMECONFIG_FILE}.bak"
+    fi
+
+    python3 - "${RUNTIMECONFIG_FILE}" "${LOADER_DLL}" <<'PYEOF'
+import json
+import os
+import sys
+
+cfg_path, loader_path = sys.argv[1], os.path.abspath(sys.argv[2])
+with open(cfg_path, "r", encoding="utf-8-sig") as f:
+    data = json.load(f)
+
+props = data.setdefault("runtimeOptions", {}).setdefault("configProperties", {})
+existing = props.get("STARTUP_HOOKS", "")
+hooks = [h for h in existing.split(":") if h] if isinstance(existing, str) and existing else []
+if not any(os.path.abspath(h) == loader_path or os.path.basename(h) == "KSA-ZhHans.Loader.dll" for h in hooks):
+    hooks.append(loader_path)
+else:
+    hooks = [loader_path if os.path.basename(h) == "KSA-ZhHans.Loader.dll" else h for h in hooks]
+
+props["STARTUP_HOOKS"] = ":".join(hooks)
+
+with open(cfg_path, "w", encoding="utf-8", newline="\n") as f:
+    json.dump(data, f, indent=2)
+    f.write("\n")
+
+print(f"Updated STARTUP_HOOKS in {cfg_path}")
+PYEOF
+fi
 
 if [[ "${CREATE_DESKTOP}" -eq 1 ]]; then
     DESKTOP_DIR="${HOME}/.local/share/applications"

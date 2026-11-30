@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+KSA_DIR="${KSA_DIR:-${HOME}/Games/Ahwoo/Kitten Space Agency}"
 KSA_USER_DIR="${KSA_USER_DIR:-${HOME}/Documents/My Games/Kitten Space Agency}"
 KSA_MODS_DIR="${KSA_MODS_DIR:-${KSA_USER_DIR}/mods}"
 TARGET_MOD_DIR="${KSA_MODS_DIR}/KSA-ZhHans"
 MANIFEST_FILE="${KSA_USER_DIR}/manifest.toml"
+RUNTIMECONFIG_FILE="${KSA_DIR}/KSA.runtimeconfig.json"
 DESKTOP_FILE="${HOME}/.local/share/applications/ksa-zh-hans.desktop"
 PURGE=0
 
@@ -51,6 +53,37 @@ if count:
     print(f"Removed KSA-ZhHans from {path}.")
 else:
     print(f"KSA-ZhHans was not present in {path}.")
+PYEOF
+fi
+
+if [[ -f "${RUNTIMECONFIG_FILE}" ]]; then
+    python3 - "${RUNTIMECONFIG_FILE}" <<'PYEOF'
+import json
+import os
+import sys
+
+cfg_path = sys.argv[1]
+with open(cfg_path, "r", encoding="utf-8-sig") as f:
+    data = json.load(f)
+
+props = data.get("runtimeOptions", {}).get("configProperties", {})
+existing = props.get("STARTUP_HOOKS")
+if isinstance(existing, str) and existing:
+    hooks = [h for h in existing.split(":") if h]
+    filtered = [h for h in hooks if os.path.basename(h) != "KSA-ZhHans.Loader.dll"]
+    if len(filtered) != len(hooks):
+        if filtered:
+            props["STARTUP_HOOKS"] = ":".join(filtered)
+        else:
+            props.pop("STARTUP_HOOKS", None)
+        with open(cfg_path, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(data, f, indent=2)
+            f.write("\n")
+        print(f"Removed KSA-ZhHans.Loader.dll from {cfg_path}.")
+    else:
+        print(f"KSA-ZhHans.Loader.dll was not present in {cfg_path}.")
+else:
+    print(f"No STARTUP_HOOKS entry in {cfg_path}.")
 PYEOF
 fi
 

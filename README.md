@@ -81,6 +81,18 @@ cd KSA-ZhHans-Linux
 ./tools/install.sh --desktop
 ```
 
+### 在 Ahwoo 启动器中直接启用（推荐）
+
+如果你平时通过 **Ahwoo** 启动游戏，可以运行以下命令自动在游戏目录的 `KSA.runtimeconfig.json` 中写入 `STARTUP_HOOKS`（脚本会自动创建 `KSA.runtimeconfig.json.bak` 备份）：
+
+```bash
+cd ~/Documents/My\ Games/Kitten\ Space\ Agency/mods/KSA-ZhHans
+./tools/install.sh --runtimeconfig
+```
+
+配置完成后，直接从 **Ahwoo** 点击启动游戏（或直接运行 `KSA`）即可自动加载汉化 Mod，无需额外的启动脚本。  
+注意：以后通过 Ahwoo 更新游戏版本时，`KSA.runtimeconfig.json` 可能会被覆盖还原，更新后重新执行一次 `./tools/install.sh --runtimeconfig` 即可。
+
 ### 在 Steam / 自定义启动器中使用
 
 在启动命令中设置 `DOTNET_STARTUP_HOOKS` 环境变量即可（例如 Steam 启动选项）：

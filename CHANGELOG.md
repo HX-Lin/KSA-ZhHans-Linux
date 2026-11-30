@@ -10,4 +10,4 @@
 - 读取 `manifest.toml` 中的 Mod 启用状态，自动注册 `LStrings` 简体中文提供器。
 - 修复 `FontManager._fontFiles` 未包含 Mod 字体路径的问题，调度字体重建并在异常时安全回退至 `JetBrainsMono-Regular`。
 - 将 Google Fonts `NotoSansSC[wght].ttf` 实例化为静态 400 字重 TrueType（`glyf`）字体并生成字符子集，兼容 `libimgui.so` 的 `stb_truetype` 光栅化器。
-- 提供 `tools/build.sh`、`tools/build-font-subset.sh`、`tools/validate-resx.py`、`tools/install.sh`、`tools/uninstall.sh`、`tools/package-release.sh` 与 `launch-ksa-zh.sh`。
+- 提供 `tools/build.sh`、`tools/build-font-subset.sh`、`tools/validate-resx.py`、`tools/install.sh`（支持 `--runtimeconfig` 适配 Ahwoo 启动器）、`tools/uninstall.sh`、`tools/package-release.sh` 与 `launch-ksa-zh.sh`。
