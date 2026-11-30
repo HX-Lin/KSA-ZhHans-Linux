@@ -1,0 +1,707 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--Parsed values are included in capitals surrounded by braces, such as {NAME}.
+The contents of the braces themselves needs to be preserved, but they may freely be moved around within the string.
+The comment field includes the default english string at the time of file generation so is useful for determining when a string has changed.
+Strings for the in-game console typically are printed with no capitalization so will be listed here uncapitalized.
+The filename is used for the locale Code according to ISO 639-1. By default the language name is taken from this. To override this, enter an entry for 'Language'.
+The 'Font' value is a special entry that will be used to select which game font is to be used to allow for special characters.--><root>
+  <!-- 
+  Microsoft ResX Schema 
+
+  Version 2.0
+
+  The primary goals of this format is to allow a simple XML format 
+  that is mostly human readable. The generation and parsing of the 
+  various data types are done through the TypeConverter classes 
+  associated with the data types.
+
+  Example:
+
+  ... ado.net/XML headers & schema ...
+  <resheader name="resmimetype">text/microsoft-resx</resheader>
+  <resheader name="version">2.0</resheader>
+  <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+  <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+  <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+  <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+  <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+      <value>[base64 mime encoded serialized .NET Framework object]</value>
+  </data>
+  <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+      <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+      <comment>This is a comment</comment>
+  </data>
+
+  There are any number of "resheader" rows that contain simple 
+  name/value pairs.
+
+  Each data row contains a name, and value. The row also contains a 
+  type or mimetype. Type corresponds to a .NET class that support 
+  text/value conversion through the TypeConverter architecture. 
+  Classes that don't support this are serialized and stored with the 
+  mimetype set.
+
+  The mimetype is used for serialized objects, and tells the 
+  ResXResourceReader how to depersist the object. This is currently not 
+  extensible. For a given mimetype the value must be set accordingly:
+
+  Note - application/x-microsoft.net.object.binary.base64 is the format 
+  that the ResXResourceWriter will generate, however the reader can 
+  read any of the formats listed below.
+
+  mimetype: application/x-microsoft.net.object.binary.base64
+  value   : The object must be serialized with 
+          : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+          : and then encoded with base64 encoding.
+
+  mimetype: application/x-microsoft.net.object.soap.base64
+  value   : The object must be serialized with 
+          : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+          : and then encoded with base64 encoding.
+  mimetype: application/x-microsoft.net.object.bytearray.base64
+  value   : The object must be serialized into a byte array 
+          : using a System.ComponentModel.TypeConverter
+          : and then encoded with base64 encoding.
+  -->
+<xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+  <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+  <xsd:element name="root" msdata:IsDataSet="true">
+    <xsd:complexType>
+      <xsd:choice maxOccurs="unbounded">
+        <xsd:element name="metadata">
+          <xsd:complexType>
+            <xsd:sequence>
+              <xsd:element name="value" type="xsd:string" minOccurs="0" />
+            </xsd:sequence>
+            <xsd:attribute name="name" use="required" type="xsd:string" />
+            <xsd:attribute name="type" type="xsd:string" />
+            <xsd:attribute name="mimetype" type="xsd:string" />
+            <xsd:attribute ref="xml:space" />
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="assembly">
+          <xsd:complexType>
+            <xsd:attribute name="alias" type="xsd:string" />
+            <xsd:attribute name="name" type="xsd:string" />
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="data">
+          <xsd:complexType>
+            <xsd:sequence>
+              <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+            </xsd:sequence>
+            <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+            <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+            <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+            <xsd:attribute ref="xml:space" />
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="resheader">
+          <xsd:complexType>
+            <xsd:sequence>
+              <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+            </xsd:sequence>
+            <xsd:attribute name="name" type="xsd:string" use="required" />
+          </xsd:complexType>
+        </xsd:element>
+      </xsd:choice>
+    </xsd:complexType>
+  </xsd:element>
+</xsd:schema>
+<resheader name="resmimetype">
+  <value>text/microsoft-resx</value>
+</resheader>
+<resheader name="version">
+  <value>2.0</value>
+</resheader>
+<resheader name="reader">
+  <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+</resheader>
+<resheader name="writer">
+  <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+</resheader>
+
+    <data name="Font" xml:space="preserve">
+        <value>NotoSansSC-Regular</value>
+        </data>
+    <data name="Language" xml:space="preserve">
+        <value>简体中文</value>
+        </data>
+    <data name="AlertSimulationPaused" xml:space="preserve">
+        <value>模拟已暂停</value>
+        <comment>Simulation paused</comment>
+    </data>
+    <data name="AlertAutoWarpActive" xml:space="preserve">
+        <value>自动时间加速已启用</value>
+        <comment>Auto warp active</comment>
+    </data>
+    <data name="AlertControlNotActive" xml:space="preserve">
+        <value>当前未控制所跟随的航天器</value>
+        <comment>Control not active for the followed vehicle</comment>
+    </data>
+    <data name="AlertNoPropellantActive" xml:space="preserve">
+        <value>已启动的发动机没有推进剂</value>
+        <comment>No propellant for active engines</comment>
+    </data>
+    <data name="AlertDuplicateBurn" xml:space="preserve">
+        <value>存在重复的点火机动。</value>
+        <comment>Duplicate burn.</comment>
+    </data>
+    <data name="AlertBurnOnStaleFlightPlan" xml:space="preserve">
+        <value>无法在已过期的飞行计划上创建点火机动。</value>
+        <comment>Cannot create a burn on a stale flight plan.</comment>
+    </data>
+    <data name="AlertTransferBurnOtherBurns" xml:space="preserve">
+        <value>无法创建转移点火：该航天器仍有其他进行中的机动。</value>
+        <comment>Cannot create a transfer burn: the vehicle has other active burns.</comment>
+    </data>
+    <data name="AlertFixedCamera" xml:space="preserve">
+        <value>固定视角</value>
+        <comment>Fixed camera</comment>
+    </data>
+    <data name="AlertFreeCamera" xml:space="preserve">
+        <value>自由视角</value>
+        <comment>Free camera</comment>
+    </data>
+    <data name="AlertIvaCamera" xml:space="preserve">
+        <value>舱内视角</value>
+        <comment>IVA camera</comment>
+    </data>
+    <data name="AlertOrbitCamera" xml:space="preserve">
+        <value>轨道视角</value>
+        <comment>Orbit camera</comment>
+    </data>
+    <data name="AlertFrameCamera" xml:space="preserve">
+        <value>{Frame}视角</value>
+        <comment>{Frame} camera</comment>
+    </data>
+    <data name="AlertSimulationRealTime" xml:space="preserve">
+        <value>实时模拟</value>
+        <comment>Simulation real time</comment>
+    </data>
+    <data name="AlertFuelPortExists" xml:space="preserve">
+        <value>该部件已安装燃料接口：请直接点击该接口</value>
+        <comment>That part already has a fuel port: click the port instead</comment>
+    </data>
+    <data name="AlertCannotLoadLaunchVehicle" xml:space="preserve">
+        <value>无法加载要发射的航天器</value>
+        <comment>Cannot load the vehicle to launch</comment>
+    </data>
+    <data name="AlertVehicleMissingParts" xml:space="preserve">
+        <value>无法加载 {Vehicle}：它使用了不再存在的部件（{Parts}）</value>
+        <comment>Cannot load {Vehicle}: it uses parts that no longer exist ({Parts})</comment>
+    </data>
+    <data name="AlertSaveSystemNotInstalled" xml:space="preserve">
+        <value>{Save} 创建于 {SaveSystem} 星系，但该星系尚未安装。</value>
+        <comment>{Save} was made in {SaveSystem}, which isn't installed.</comment>
+    </data>
+    <data name="AlertJoinSystemNotInstalled" xml:space="preserve">
+        <value>主机正在游玩 {HostSystem} 星系，但该星系尚未安装。</value>
+        <comment>The host is playing {HostSystem}, which isn't installed.</comment>
+    </data>
+    <data name="AlertJoinNotEnoughVram" xml:space="preserve">
+        <value>显存不足，无法在运行中切换到 {HostSystem}。请以该星系重启游戏后再加入。</value>
+        <comment>Not enough video memory to switch to {HostSystem} while running. Restart the game in that system to join.</comment>
+    </data>
+    <data name="AlertRestartedForVram" xml:space="preserve">
+        <value>游戏已重启以加载 {Save}：若不重启直接切换星系，显存将会耗尽。</value>
+        <comment>The game restarted to load {Save}: switching systems without a restart would have run out of video memory.</comment>
+    </data>
+    <data name="AlertRestartSaveMissing" xml:space="preserve">
+        <value>游戏已重启以加载 {Save}，但该存档已不存在。</value>
+        <comment>The game restarted to load {Save}, but that save is gone.</comment>
+    </data>
+    <data name="AlertRestartSystemMissing" xml:space="preserve">
+        <value>游戏已重启以加载 {Save}，但该存档对应的星系尚未安装。</value>
+        <comment>The game restarted to load {Save}, but its system isn't installed.</comment>
+    </data>
+    <data name="SaveTooltipOtherSystem" xml:space="preserve">
+        <value>创建于 {SaveSystem}。加载该存档会将游戏切换到该星系。</value>
+        <comment>Made in {SaveSystem}. Loading it switches the game to that system.</comment>
+    </data>
+    <data name="SaveTooltipLoadsIntoRunning" xml:space="preserve">
+        <value>创建于 {SaveSystem}。其使用的所有天体均在当前运行的星系中，因此无需切换即可加载。</value>
+        <comment>Made in {SaveSystem}. Every body it uses is in the running system, so it loads without switching.</comment>
+    </data>
+    <data name="SaveTooltipSystemNotInstalled" xml:space="preserve">
+        <value>创建于 {SaveSystem}，但该星系尚未安装。</value>
+        <comment>Made in {SaveSystem}, which isn't installed.</comment>
+    </data>
+    <data name="AlertBodyKnowledgeTierMissing" xml:space="preserve">
+        <value>你关于 {Body} 的探索认知数据来自一个未加载的 Mod，已将其重置为最接近的已知层级。</value>
+        <comment>What you knew about {Body} came from a mod that isn't loaded. It has been set to the nearest known level.</comment>
+    </data>
+    <data name="AlertVehicleDroppedConnectors" xml:space="preserve">
+        <value>{Vehicle} 上的部分部件自保存以来已发生变化，请检查各部件是否仍正确连接。</value>
+        <comment>Some parts on {Vehicle} have changed since it was saved. Check that its parts are still attached where they should be.</comment>
+    </data>
+    <data name="AlertVehicleChangedParts" xml:space="preserve">
+        <value>无法加载 {Vehicle}：其部件自保存以来已发生变化</value>
+        <comment>Cannot load {Vehicle}: its parts have changed since it was saved</comment>
+    </data>
+    <data name="AlertVehicleRecovered" xml:space="preserve">
+        <value>航天器已回收</value>
+        <comment>Vehicle recovered</comment>
+    </data>
+    <data name="AlertAutoWarpStopped" xml:space="preserve">
+        <value>自动时间加速已停止</value>
+        <comment>Auto warp stopped</comment>
+    </data>
+    <data name="AlertTargetSet" xml:space="preserve">
+        <value>已设置目标：{Target}</value>
+        <comment>Target set: {Target}</comment>
+    </data>
+    <data name="AlertTargetUnset" xml:space="preserve">
+        <value>已取消目标。</value>
+        <comment>Target unset.</comment>
+    </data>
+    <data name="AlertControlPointReset" xml:space="preserve">
+        <value>已重置控制点。</value>
+        <comment>Control point reset.</comment>
+    </data>
+    <data name="AlertControllingFrom" xml:space="preserve">
+        <value>当前控制点：{Name}</value>
+        <comment>Controlling from: {Name}</comment>
+    </data>
+    <data name="AlertCannotCreateTransferBurn" xml:space="preserve">
+        <value>无法创建转移点火</value>
+        <comment>Cannot create a transfer burn</comment>
+    </data>
+    <data name="AlertTransferBurnImpacts" xml:space="preserve">
+        <value>无法在此创建转移点火：机动将在逃逸前撞击天体。</value>
+        <comment>Cannot create a transfer burn here: the burn will impact before escaping.</comment>
+    </data>
+    <data name="AlertTransferBurnSoiTime" xml:space="preserve">
+        <value>无法在此创建转移点火：请预留足够时间以离开引力影响球。</value>
+        <comment>Cannot create a transfer burn here: allow enough time to exit the sphere of influence.</comment>
+    </data>
+    <data name="AlertAutoBurnStoppedNextLoaded" xml:space="preserve">
+        <value>自动点火已停止：推进剂耗尽。已加载下一个机动。</value>
+        <comment>Auto burn stopped: out of propellant. Next burn loaded.</comment>
+    </data>
+    <data name="AlertAutoBurnStoppedNextLoadedVehicle" xml:space="preserve">
+        <value>{Vehicle}：自动点火已停止，推进剂耗尽。已加载下一个机动。</value>
+        <comment>{Vehicle}: auto burn stopped, out of propellant. Next burn loaded.</comment>
+    </data>
+    <data name="AlertAutoBurnStopped" xml:space="preserve">
+        <value>自动点火已停止：推进剂耗尽。</value>
+        <comment>Auto burn stopped: out of propellant.</comment>
+    </data>
+    <data name="AlertAutoBurnStoppedVehicle" xml:space="preserve">
+        <value>{Vehicle}：自动点火已停止，推进剂耗尽。</value>
+        <comment>{Vehicle}: auto burn stopped, out of propellant.</comment>
+    </data>
+    <data name="AlertSlowDownBurnNotReplanned" xml:space="preserve">
+        <value>无法重新规划减速点火。</value>
+        <comment>Slow down burn could not be re-planned.</comment>
+    </data>
+    <data name="AlertSlowDownBurnNotReplannedVehicle" xml:space="preserve">
+        <value>{Vehicle}：无法重新规划减速点火。</value>
+        <comment>{Vehicle}: slow down burn could not be re-planned.</comment>
+    </data>
+    <data name="AlertSlowDownBurnReplanned" xml:space="preserve">
+        <value>已重新规划减速点火。</value>
+        <comment>Slow down burn re-planned.</comment>
+    </data>
+    <data name="AlertSlowDownBurnReplannedVehicle" xml:space="preserve">
+        <value>{Vehicle}：已重新规划减速点火。</value>
+        <comment>{Vehicle}: slow down burn re-planned.</comment>
+    </data>
+    <data name="AlertAutoBurnCompleteNextLoaded" xml:space="preserve">
+        <value>自动点火完成：已加载下一个机动。</value>
+        <comment>Auto burn complete: next burn loaded.</comment>
+    </data>
+    <data name="AlertAutoBurnCompleteNextLoadedVehicle" xml:space="preserve">
+        <value>{Vehicle}：自动点火完成，已加载下一个机动。</value>
+        <comment>{Vehicle}: auto burn complete, next burn loaded.</comment>
+    </data>
+    <data name="AlertAutoBurnComplete" xml:space="preserve">
+        <value>自动点火完成。</value>
+        <comment>Auto burn complete.</comment>
+    </data>
+    <data name="AlertAutoBurnCompleteVehicle" xml:space="preserve">
+        <value>{Vehicle}：自动点火完成。</value>
+        <comment>{Vehicle}: auto burn complete.</comment>
+    </data>
+    <data name="FlightComputerTooltipNoBurn" xml:space="preserve">
+        <value>当前没有机动计划。</value>
+        <comment>No burn currently exists.</comment>
+    </data>
+    <data name="FlightComputerTooltipBurnNotTransferred" xml:space="preserve">
+        <value>请先将出发点火转移到飞行计划中。</value>
+        <comment>Transfer the departure burn to your flight plan first.</comment>
+    </data>
+    <data name="FlightComputerTooltipNoTarget" xml:space="preserve">
+        <value>当前未设置目标。</value>
+        <comment>No target currently set.</comment>
+    </data>
+    <data name="FlightComputerTooltipNoEngine" xml:space="preserve">
+        <value>当前没有启用的发动机。</value>
+        <comment>No engine is currently active.</comment>
+    </data>
+    <data name="FlightComputerTooltipBurnEmpty" xml:space="preserve">
+        <value>机动持续时间为空。</value>
+        <comment>Burn duration is empty.</comment>
+    </data>
+    <data name="LifeSupportTooltipCloseHatch" xml:space="preserve">
+        <value>关闭舱门。两侧将各自成为独立区域，并各自保留存储于本侧的补给。</value>
+        <comment>Close the hatch. Each side becomes its own zone and keeps the supplies stored on its side.</comment>
+    </data>
+    <data name="LifeSupportTooltipClosedHatch" xml:space="preserve">
+        <value>一扇关闭的对接口舱门将该区域与另一区域分隔开。</value>
+        <comment>A closed docking hatch separates this zone from the other.</comment>
+    </data>
+    <data name="LifeSupportTooltipConnected" xml:space="preserve">
+        <value>此航天器上的其他区域。打开舱门可连通两个区域，使乘员和补给能够在其间移动。</value>
+        <comment>Other zones on this vessel. An open hatch joins two zones so their crew and supplies can move between them.</comment>
+    </data>
+    <data name="LifeSupportTooltipCrewSeats" xml:space="preserve">
+        <value>此区域各座位上的小猫乘员，与部件窗口中的乘员下拉框一致。未指派任何乘员时，该窗口将按全部座位满员规划。</value>
+        <comment>The kitten in each seat in this zone, the same as the part window's Crew combos. With nobody assigned the window plans for every seat.</comment>
+    </data>
+    <data name="LifeSupportTooltipCrew" xml:space="preserve">
+        <value>就座于此区域的小猫乘员、其座位及当前状态。</value>
+        <comment>Kittens seated in this zone, their seat and their condition.</comment>
+    </data>
+    <data name="LifeSupportTooltipCrewAssigned" xml:space="preserve">
+        <value>已指派到此区域座位的小猫乘员。</value>
+        <comment>Kittens assigned to seats in this zone.</comment>
+    </data>
+    <data name="LifeSupportTooltipCrewEverySeat" xml:space="preserve">
+        <value>尚未指派任何座位，因此按全部座位计算。可为座位指派小猫，或选择任务并规划乘员以减少计算人数。</value>
+        <comment>Nobody is assigned a seat so every seat is counted. Assign kittens, or pick a mission and plan the crew, to count fewer.</comment>
+    </data>
+    <data name="LifeSupportTooltipCrewFlight" xml:space="preserve">
+        <value>此区域内的小猫乘员，以及距离其第一项补给耗尽的剩余时间。</value>
+        <comment>Kittens in this zone and how long until its first supply runs out.</comment>
+    </data>
+    <data name="LifeSupportTooltipCrewIncapacitated" xml:space="preserve">
+        <value>此区域内的所有小猫乘员均已失去行动能力</value>
+        <comment>Every kitten in this zone is incapacitated</comment>
+    </data>
+    <data name="LifeSupportTooltipCrewPlanned" xml:space="preserve">
+        <value>来自上方乘员计划的小猫人数。范围表示人数在不同航段之间有所变化。</value>
+        <comment>Kittens from the crew plan above. A range means the count changes between legs.</comment>
+    </data>
+    <data name="LifeSupportTooltipEvaCarry" xml:space="preserve">
+        <value>舱外活动搬运：在附近按 {Key}</value>
+        <comment>EVA to carry: press {Key} near it</comment>
+    </data>
+    <data name="LifeSupportTooltipEvaOnly" xml:space="preserve">
+        <value>没有已对接的舱门通往此处。小猫和补给需通过舱外活动（EVA）前往。</value>
+        <comment>No docked hatch leads there. Kittens and supplies get there by EVA.</comment>
+    </data>
+    <data name="LifeSupportTooltipHabitats" xml:space="preserve">
+        <value>此区域内用于存放餐食和二氧化碳吸附罐的部件。乘员只能食用和净化所在区域内存储的物资。</value>
+        <comment>Parts in this zone that store meals and CO₂ canisters. The crew can only eat and scrub from stores in their own zone.</comment>
+    </data>
+    <data name="LifeSupportTooltipMissionEnough" xml:space="preserve">
+        <value>每个区域的补给均足以维持至其最后一个载人航段结束。</value>
+        <comment>Every zone's supplies last until its last crewed leg ends.</comment>
+    </data>
+    <data name="LifeSupportTooltipTimingAsPlanned" xml:space="preserve">
+        <value>按编辑器中规划的各航段时长计时，自发射起算。当航天器抵达、离开或返回母星后，将改用实际时间。</value>
+        <comment>Times each leg as planned in the editor, counted from launch. Once the vessel arrives, leaves or comes home, the real times are used.</comment>
+    </data>
+    <data name="LifeSupportTooltipTimingFlightPlan" xml:space="preserve">
+        <value>以飞行计划抵达任务目的地的时间作为到达时刻，再加上计划停留时间与返程时间。当航天器抵达、离开或返回母星后，将改用实际时间。</value>
+        <comment>Times the arrival from when your flight plan reaches the mission's destination, then adds the planned stay and trip home. Once the vessel arrives, leaves or comes home, the real times are used.</comment>
+    </data>
+    <data name="LifeSupportTooltipTimingNoDestination" xml:space="preserve">
+        <value>此任务没有目标天体，因此只能按计划时长计时。</value>
+        <comment>This mission has no destination body, so it can only be timed as planned.</comment>
+    </data>
+    <data name="LifeSupportTooltipTimingNoEncounter" xml:space="preserve">
+        <value>你的飞行计划未能抵达任务目标天体。请规划前往该天体的转移轨道以据此计算任务时间。</value>
+        <comment>Your flight plan doesn't reach the mission's destination. Plan a transfer there to time the mission from it.</comment>
+    </data>
+    <data name="LifeSupportTooltipTimingLeft" xml:space="preserve">
+        <value>距离任务最后一个航段结束的剩余时间。各区域进度条上的虚线标示该区域最后航段的结束位置。</value>
+        <comment>Time until the mission's last leg ends. The dashed line on each zone's bars marks where that zone's last leg ends.</comment>
+    </data>
+    <data name="TransferPlannerMissionEnough" xml:space="preserve">
+        <value>采用此转移轨道时，所有区域的补给均足以维持剩余任务全程（去程、停留与返程）。</value>
+        <comment>With this transfer, every zone's supplies last the rest of the mission. The trip, the stay and the trip home.</comment>
+    </data>
+    <data name="TransferPlannerMissionShort" xml:space="preserve">
+        <value>采用此转移轨道时，补给最紧张的区域将在其最后一个任务航段结束前耗尽该项补给。</value>
+        <comment>With this transfer, the zone that runs shortest runs out of this supply before its last mission leg ends.</comment>
+    </data>
+    <data name="TransferPlannerMissionLate" xml:space="preserve">
+        <value>此转移轨道的抵达时间晚于任务原定计划。上方的补给指示线已按此次抵达时间计算。</value>
+        <comment>This transfer arrives later than the mission planned. The supplies line above counts from this arrival.</comment>
+    </data>
+    <data name="TransferPlannerMissionElsewhere" xml:space="preserve">
+        <value>此转移轨道的目的地与航天器的任务目标天体不一致。</value>
+        <comment>This transfer goes somewhere other than the vessel's mission destination.</comment>
+    </data>
+    <data name="TransferPlannerUpdateMission" xml:space="preserve">
+        <value>将此转移轨道的目的地设为任务目标天体。任务方案、停留时间与返程保持不变。</value>
+        <comment>Make this transfer's destination the mission's. The plan, stay and trip home stay the same.</comment>
+    </data>
+    <data name="LifeSupportTooltipMissionShort" xml:space="preserve">
+        <value>补给最短缺的区域、其最先耗尽的补给类型，以及距该区域最后航段结束尚差的时间。</value>
+        <comment>The zone that runs shortest, its first supply to run out, and how long before the zone's last leg ends.</comment>
+    </data>
+    <data name="LifeSupportTooltipNoCrewToCarry" xml:space="preserve">
+        <value>此区域内没有小猫乘员可搬运补给</value>
+        <comment>No kitten in this zone to move supplies</comment>
+    </data>
+    <data name="LifeSupportTooltipNothingToMove" xml:space="preserve">
+        <value>此处没有可转移的已存物资</value>
+        <comment>Nothing stored here to move</comment>
+    </data>
+    <data name="LifeSupportTooltipOpenHatch" xml:space="preserve">
+        <value>打开舱门将合并两个区域，使小猫乘员和补给可以在其间移动。</value>
+        <comment>Opening the hatch will join the two zones so kittens and supplies can move between them.</comment>
+    </data>
+    <data name="LifeSupportTooltipOpenHatchRow" xml:space="preserve">
+        <value>这扇打开的对接口舱门将两侧连通为同一个区域。</value>
+        <comment>This open docking hatch joins the two sides into one zone.</comment>
+    </data>
+    <data name="LifeSupportTooltipShortfall" xml:space="preserve">
+        <value>空气和水来自航天器的储罐，但餐食和二氧化碳吸附罐必须存储在乘员所在的区域内。</value>
+        <comment>Air and water come from the vessel's tanks, but meals and CO₂ canisters must be stored in the crew's own zone.</comment>
+    </data>
+    <data name="LifeSupportTooltipStores" xml:space="preserve">
+        <value>{Meals} 份餐食可供一只小猫食用 {Days}。{Canisters} 个二氧化碳吸附罐可净化空气 {KittenDays} 猫·天。</value>
+        <comment>{Meals} meals feed one kitten for {Days}. {Canisters} CO₂ canisters scrub for {KittenDays} kitten-days.</comment>
+    </data>
+    <data name="LifeSupportTooltipPickDestination" xml:space="preserve">
+        <value>点击以将补给转移至此。</value>
+        <comment>Click to move supplies here.</comment>
+    </data>
+    <data name="LifeSupportTooltipPickChosen" xml:space="preserve">
+        <value>补给将转移至此处。</value>
+        <comment>Supplies will move here.</comment>
+    </data>
+    <data name="LifeSupportTooltipPickOpenHatch" xml:space="preserve">
+        <value>请先打开舱门：它列在“转移补给”窗口的“目标”下方。</value>
+        <comment>Open the hatch first: it is listed under To in the Transfer Supplies window.</comment>
+    </data>
+    <data name="LifeSupportTooltipTransfer" xml:space="preserve">
+        <value>将餐食和二氧化碳吸附罐转移到此区域内的另一个居住舱。将由该区域内的一只小猫负责搬运。</value>
+        <comment>Move meals and CO₂ canisters to another habitat in this zone. A kitten in the zone carries them.</comment>
+    </data>
+    <data name="LifeSupportTooltipVolumes" xml:space="preserve">
+        <value>“可居住容积”是指乘员生活的加压空间以及每只小猫可分得的空间；“存储容积”是指用于存放餐食和二氧化碳吸附罐的空间。</value>
+        <comment>Habitable is the pressurised space the crew lives in, and how much each kitten gets. Storage is the space for meals and CO₂ canisters.</comment>
+    </data>
+    <data name="LifeSupportTooltipWorst" xml:space="preserve">
+        <value>按当前乘员配置，此航天器上最先耗尽的补给以及耗尽该补给的区域。</value>
+        <comment>The supply that runs out first on this vessel, and the zone it runs out in with the current crew.</comment>
+    </data>
+    <data name="LifeSupportTooltipZone" xml:space="preserve">
+        <value>区域是指小猫无需舱外活动即可到达的居住舱段。餐食和二氧化碳吸附罐仅限本区域使用，空气和水则由全船共享。</value>
+        <comment>A zone is the habitat parts kittens can reach without EVA. Meals and CO₂ canisters stay in their zone. Air and water are shared across the vessel.</comment>
+    </data>
+    <data name="LifeSupportTooltipAir" xml:space="preserve">
+        <value>空气来自全船所有小猫共享的空气储罐。每只小猫每天呼吸消耗 {Mass} kg。</value>
+        <comment>Air comes from the vessel's air tanks shared by every kitten aboard. Each kitten breathes {Mass} kg a day.</comment>
+    </data>
+    <data name="LifeSupportTooltipFood" xml:space="preserve">
+        <value>食物是存放在此区域居住舱内的餐食。每只小猫每天消耗 {Meals} 份餐食。</value>
+        <comment>Food is the meals stored in this zone's habitats. Each kitten eats {Meals} meals a day.</comment>
+    </data>
+    <data name="LifeSupportTooltipScrubber" xml:space="preserve">
+        <value>存放在此区域居住舱内的二氧化碳吸附罐。每个吸附罐可净化 {KittenDays} 猫·天的空气。</value>
+        <comment>CO₂ canisters stored in this zone's habitats. Each canister scrubs the air for {KittenDays} kitten-days.</comment>
+    </data>
+    <data name="LifeSupportTooltipWater" xml:space="preserve">
+        <value>水来自全船所有小猫共享的水储罐。每只小猫每天饮用 {Mass} kg。</value>
+        <comment>Water comes from the vessel's water tanks shared by every kitten aboard. Each kitten drinks {Mass} kg a day.</comment>
+    </data>
+    <data name="LifeSupportTooltipCustom" xml:space="preserve">
+        <value>对于选择器无法描述的行程，请自行输入任务总时长。</value>
+        <comment>Type the mission's length yourself for trips the picker can't describe.</comment>
+    </data>
+    <data name="LifeSupportTooltipCustomLength" xml:space="preserve">
+        <value>自发射直至任务结束的总时长。</value>
+        <comment>The whole mission's length from launch to the end.</comment>
+    </data>
+    <data name="LifeSupportTooltipHohmann" xml:space="preserve">
+        <value>去程与返程按圆轨道间最省燃料的转移轨道计算。更快的转移会缩短航程，但需要更多燃料。</value>
+        <comment>Out and Back are the lowest-fuel transfers between circular orbits. A faster transfer shortens the trip but costs more fuel.</comment>
+    </data>
+    <data name="LifeSupportTooltipCruise" xml:space="preserve">
+        <value>星际航行的巡航速度，以光速的分数表示。</value>
+        <comment>How fast the trip between the stars goes, as a fraction of the speed of light.</comment>
+    </data>
+    <data name="LifeSupportTooltipInterstellarLegs" xml:space="preserve">
+        <value>去程与返程按巡航速度跨越恒星间距离，未计入加减速阶段，因此实际航程会略长一些。前往行星时还会在其恒星系内叠加一段转移航程。</value>
+        <comment>Out and Back cross the gap between the stars at the cruise speed. Speeding up and slowing down aren't counted, so a real trip takes a little longer. Reaching a planet then adds a transfer from its star.</comment>
+    </data>
+    <data name="LifeSupportTooltipMission" xml:space="preserve">
+        <value>规划一次任务行程。该计划会随航天器一并保存。</value>
+        <comment>Plan a trip. The plan is saved with the vehicle.</comment>
+    </data>
+    <data name="LifeSupportTooltipPlan" xml:space="preserve">
+        <value>飞掠将不减速直接掠过天体；环绕与着陆则会停留所设的“停留时间”；单程任务不规划返程。</value>
+        <comment>Flyby passes the body without stopping. Orbit and Land stay for the Stay time. One way plans no trip home.</comment>
+    </data>
+    <data name="LifeSupportTooltipStay" xml:space="preserve">
+        <value>在目的地的停留天数。往返任务在等待下一个返程转移窗口时可能会停留更长时间。</value>
+        <comment>Days at the destination. A return trip may stay longer while it waits for the next transfer window home.</comment>
+    </data>
+    <data name="LifeSupportTooltipBackLeg" xml:space="preserve">
+        <value>返程航段：从离开目的地直至返回母星。</value>
+        <comment>Return Leg: from leaving the destination until home.</comment>
+    </data>
+    <data name="LifeSupportTooltipCrewMoves" xml:space="preserve">
+        <value>小猫在不同航段之间会更换区域。经由舱门移动需要舱门处于开启状态，经由 EVA 移动则是一次太空行走。</value>
+        <comment>Kittens change zones between legs. A move through a hatch needs it open, a move by EVA is a spacewalk.</comment>
+    </data>
+    <data name="LifeSupportTooltipCrewPlan" xml:space="preserve">
+        <value>各航段中每个区域内乘坐的小猫人数。由于食物和二氧化碳吸附罐留在各自区域，请合理规划每位小猫的所在位置。</value>
+        <comment>How many kittens ride in each zone on each leg. Food and CO₂ canisters stay in their zone, so plan where each kitten rides.</comment>
+    </data>
+    <data name="LifeSupportTooltipCustomLeg" xml:space="preserve">
+        <value>整个自定义任务。</value>
+        <comment>The whole custom mission.</comment>
+    </data>
+    <data name="LifeSupportTooltipFewerKittens" xml:space="preserve">
+        <value>在此航段的该区域减少一名小猫。</value>
+        <comment>One kitten fewer in this zone on this leg.</comment>
+    </data>
+    <data name="LifeSupportTooltipKittenDays" xml:space="preserve">
+        <value>各航段累计的“天数 × 小猫人数”。每只小猫每天消耗 {Meals} 份餐食，每个二氧化碳吸附罐可持续 {KittenDays} 猫·天。</value>
+        <comment>Days × kittens, added up over the legs. A kitten eats {Meals} meals a day, and a CO₂ canister lasts {KittenDays} kitten-days.</comment>
+    </data>
+    <data name="LifeSupportTooltipMoreKittens" xml:space="preserve">
+        <value>在此航段的该区域增加一名小猫。</value>
+        <comment>One more kitten in this zone on this leg.</comment>
+    </data>
+    <data name="LifeSupportTooltipNoKittensToSpare" xml:space="preserve">
+        <value>船上所有小猫均已在此航段做出安排。如需规划更多人数，请先为更多座位指派小猫。</value>
+        <comment>Every kitten aboard is already planned on this leg. Assign more kittens to seats to plan more.</comment>
+    </data>
+    <data name="LifeSupportTooltipOutLeg" xml:space="preserve">
+        <value>去程航段：从发射直至抵达目的地。</value>
+        <comment>Out Leg: from launch until arriving at the destination.</comment>
+    </data>
+    <data name="LifeSupportTooltipOverfull" xml:space="preserve">
+        <value>此航段规划的小猫人数超过了船上已就座人数。请指派更多小猫，或减少规划人数。</value>
+        <comment>More kittens are planned on this leg than are seated aboard. Assign more kittens, or plan fewer.</comment>
+    </data>
+    <data name="LifeSupportTooltipSeatsFull" xml:space="preserve">
+        <value>此区域内的所有座位均已安排乘员。</value>
+        <comment>Every seat in this zone is planned.</comment>
+    </data>
+    <data name="LifeSupportTooltipStayLeg" xml:space="preserve">
+        <value>停留阶段：停留在目的地期间，包含等待返程转移窗口的时间。</value>
+        <comment>Stay: at the destination, including any wait for the transfer window home.</comment>
+    </data>
+    <data name="LifeSupportTooltipSeatIncapacitated" xml:space="preserve">
+        <value>已失去行动能力</value>
+        <comment>Incapacitated</comment>
+    </data>
+    <data name="LifeSupportTooltipSeatMove" xml:space="preserve">
+        <value>将这只小猫移动至同一区域内的空座位。</value>
+        <comment>Move this kitten to an empty seat in the same zone.</comment>
+    </data>
+    <data name="LifeSupportTooltipSeatNoEmpty" xml:space="preserve">
+        <value>此区域内没有空座位</value>
+        <comment>No empty seat in this zone</comment>
+    </data>
+    <data name="EditorHistoryFillTanks" xml:space="preserve">
+        <value>加注空气与水</value>
+        <comment>Fill air and water</comment>
+    </data>
+    <data name="EditorHistoryStockForMission" xml:space="preserve">
+        <value>按任务备齐补给</value>
+        <comment>Stock for mission</comment>
+    </data>
+    <data name="SettingsSimulationLifeSupportRegion" xml:space="preserve">
+        <value>生命保障</value>
+        <comment>Life Support</comment>
+    </data>
+    <data name="SettingsSimulationStockMargin" xml:space="preserve">
+        <value>任务备货余量</value>
+        <comment>Stock for Mission Margin</comment>
+    </data>
+    <data name="SettingsSimulationStockMarginTooltip" xml:space="preserve">
+        <value>在任务需求之外额外装载的餐食和二氧化碳吸附罐比例。转移时间仅为估算值，预留余量可应对更长的实际航程。</value>
+        <comment>Extra meals and CO₂ canisters to Stock for missions on top of the mission's needs, as a share of them. Transfer times are estimates, so a margin covers a slower trip.</comment>
+    </data>
+    <data name="LifeSupportTooltipStockZone" xml:space="preserve">
+        <value>在存储空间允许的范围内，将此区域的餐食和二氧化碳吸附罐装载至满足其乘员计划外加 {Margin}% 的余量，并清空不需要的储物柜。余量可在“设置 - 模拟”中调整。</value>
+        <comment>Sets this zone's meals and CO₂ canisters to cover its crew plan plus a {Margin}% margin, as far as its storage allows. Lockers it doesn't need are emptied. The margin is in Settings, Simulation.</comment>
+    </data>
+    <data name="LifeSupportTooltipStorageShort" xml:space="preserve">
+        <value>此区域的存储空间无法装下 {Meals} 份餐食和 {Canisters} 个二氧化碳吸附罐。请为该区域增加居住舱或货舱，或减少规划的猫·天数。</value>
+        <comment>{Meals} meals and {Canisters} CO₂ canisters won't fit in this zone's storage. Add a habitat or cargo bay to the zone, or plan fewer kitten-days in it.</comment>
+    </data>
+    <data name="LifeSupportTooltipStockAll" xml:space="preserve">
+        <value>在各区域存储空间允许的范围内，为所有载人区域装载满足其乘员计划外加 {Margin}% 余量的餐食和二氧化碳吸附罐，并按相同标准加注空气与水储罐。余量可在“设置 - 模拟”中调整。</value>
+        <comment>Stocks every crewed zone's meals and CO₂ canisters for its crew plan plus a {Margin}% margin, as far as each zone's storage allows, and fills the air and water tanks the same way. The margin is in Settings, Simulation.</comment>
+    </data>
+    <data name="LifeSupportTooltipFillTanks" xml:space="preserve">
+        <value>将航天器的空气与水储罐加注至满足乘员计划外加 {Margin}% 的余量；若余量后仍超出容量则加满。此操作不会排空储罐。</value>
+        <comment>Fills the vessel's air and water tanks to cover the crew plan plus a {Margin}% margin, or to full when that isn't enough. Tanks are never emptied.</comment>
+    </data>
+    <data name="LifeSupportTooltipTankSupply" xml:space="preserve">
+        <value>空气和水来自全船共享的储罐。显示当前储量、满罐容量以及任务加余量后的需求量。仅统计用途亲和度包含空气或水的储罐。</value>
+        <comment>Air and water come from tanks the whole vessel shares. What the tanks hold now, what they hold when full, and what the mission plus the margin needs. Only tanks with Air or Water in their Role Affinity count.</comment>
+    </data>
+    <data name="LifeSupportTooltipTankMissing" xml:space="preserve">
+        <value>即使加满，航天器的储罐也无法满足任务及余量需求。请添加储罐并在部件窗口中将其用途亲和度设为该补给。</value>
+        <comment>Even full, the vessel's tanks can't cover the mission plus the margin. Add a tank and set its Role Affinity to this supply in the part window.</comment>
+    </data>
+    <data name="LaunchCheckSuppliesShortTitle" xml:space="preserve">
+        <value>补给不足</value>
+        <comment>Not enough supplies</comment>
+    </data>
+    <data name="LaunchMenuTooltipMission" xml:space="preserve">
+        <value>随此航天器保存的任务计划。可在航天器编辑器的“生命保障”窗口中修改。</value>
+        <comment>The mission saved with this craft. Change it in the vehicle editor's Life Support window.</comment>
+    </data>
+    <data name="LaunchMenuTooltipShortStores" xml:space="preserve">
+        <value>补给最短缺的区域及最先耗尽的补给。点击“全部备齐”可为本次发射装填餐食和二氧化碳吸附罐；若区域存储已满，请在航天器编辑器中增加存储空间。</value>
+        <comment>The zone that runs shortest and its first supply to run out. Stock All fills meals and CO₂ canisters for this launch. If the zone's storage is full, add storage in the vehicle editor.</comment>
+    </data>
+    <data name="LaunchMenuTooltipShortTanks" xml:space="preserve">
+        <value>空气和水来自航天器的储罐。点击“全部备齐”可尽可能加满储罐；如需扩大储罐容量，请前往航天器编辑器。</value>
+        <comment>Air and water come from the vessel's tanks. Stock All fills them as far as they go; adding tank capacity needs the vehicle editor.</comment>
+    </data>
+    <data name="LaunchMenuTooltipStockAll" xml:space="preserve">
+        <value>在存储空间允许的范围内，将所有载人区域的餐食和二氧化碳吸附罐装载至满足其乘员计划外加“设置”中 {Margin}% 的余量，并按相同标准加注空气与水储罐。仅更改本次发射配置，不会修改已保存的航天器。</value>
+        <comment>Set every crewed zone's meals and CO₂ canisters to cover its crew plan plus the {Margin}% margin from Settings, as far as storage allows, and fill the air and water tanks the same way. Only this launch changes, not the saved craft.</comment>
+    </data>
+    <data name="LaunchMenuTooltipNoMission" xml:space="preserve">
+        <value>请在航天器编辑器的“生命保障”窗口中选择任务并保存航天器，发射前便会根据任务核对补给是否充足。</value>
+        <comment>Pick a mission in the vehicle editor's Life Support window and save the craft, and its supplies are checked against the mission before launch.</comment>
+    </data>
+    <data name="LaunchMenuTooltipOpenInEditor" xml:space="preserve">
+        <value>在航天器编辑器中打开已保存的航天器，以修改储罐、存储空间、任务或乘员计划。在此菜单中选择的乘员和备货配置不会被带入编辑器。</value>
+        <comment>Open the saved craft in the vehicle editor to change its tanks, storage, mission or crew plan. Crew and stocking picked in this menu are not carried over.</comment>
+    </data>
+    <data name="LaunchCheckSuppliesShort" xml:space="preserve">
+        <value>{Zone} 的 {Supply} 即将短缺：仅可维持 {Lasts}，而该区域的最后任务航段将在 {MissionEnd} 结束。仍要发射吗？</value>
+        <comment>{Zone} runs short of {Supply}: it lasts {Lasts} and the zone's last mission leg ends at {MissionEnd}. Launch anyway?</comment>
+    </data>
+    <data name="CrewClockTooltip" xml:space="preserve">
+        <value>若情况不变，下一件将发生在小猫乘员身上的事件：补给偏低，随后因缺给养而状态受损、失去行动能力或死亡，或因辐射剂量引发辐射病或死亡。一天之内按最严重事件优先，其余按最快发生优先。点击可接管该航天器；若已是当前控制的航天器，则打开“生命保障”窗口。可在“视图”菜单中显示或隐藏乘员时钟（{Key}）。</value>
+        <comment>The next thing that happens to a kitten if nothing changes: its supply running low, then being impaired, incapacitated or dying without it, or radiation sickness or death from its radiation dose. Within a day the worst comes first, otherwise the soonest. Click to take control of that vessel, or to open Life Support when it is the vessel you control. Show or hide the clock from the View menu ({Key}).</comment>
+    </data>
+    <data name="CrewClockTooltipCollapse" xml:space="preserve">
+        <value>仅显示最紧急的事件</value>
+        <comment>Show only the most urgent event</comment>
+    </data>
+    <data name="CrewClockTooltipExpand" xml:space="preserve">
+        <value>显示每艘航天器的下一项事件</value>
+        <comment>Show the next event for every vessel</comment>
+    </data>
+    <data name="CrewClockTooltipBack" xml:space="preserve">
+        <value>切回此前控制的航天器</value>
+        <comment>Take control of the vessel you were controlling before</comment>
+    </data>
+    <data name="LifeSupportTooltipSwitchTo" xml:space="preserve">
+        <value>接管此航天器</value>
+        <comment>Take control of this vessel</comment>
+    </data>
+    <data name="LifeSupportTooltipVessel" xml:space="preserve">
+        <value>载有小猫乘员的航天器及其最紧缺区域可维持的时间。选择标签页可查看该航天器，但不会直接接管控制权。</value>
+        <comment>A vessel with kittens aboard, and how long its worst zone lasts. Selecting a tab shows that vessel without taking control of it.</comment>
+    </data>
+</root>

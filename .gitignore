@@ -1,0 +1,8 @@
+KSA-ZhHans.Loader.dll
+dist/
+src/**/bin/
+src/**/obj/
+tools/font-source/
+*.pdb
+*.tmp
+.DS_Store

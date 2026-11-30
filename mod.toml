@@ -1,0 +1,10 @@
+# The folder name is the mod id used by KSA's manifest.toml.
+name = "KSA-ZhHans"
+
+assets = [
+    "Languages.xml",
+]
+
+fonts = [
+    "NotoSansSC-Regular.ttf",
+]

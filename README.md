@@ -1,0 +1,133 @@
+# KSA-ZhHans-Linux
+
+《Kitten Space Agency》（KSA）Linux 原生非官方简体中文汉化 Mod。
+
+本项目借鉴并致敬了面向 Windows 平台的 [GaiusCassiusLonginus/KSA-ZhHans](https://github.com/GaiusCassiusLonginus/KSA-ZhHans)（MIT License），并针对原生 Linux 版 KSA 与最新游戏本地化语言表做了完整适配与重写：
+
+> [!IMPORTANT]
+> 这不是全界面汉化。KSA `v2026.11.25.5949` 的官方语言表（`Content/Core/Languages/en-US.resx`）目前共包含 **144 条**可本地化文本（另加 `Font`、`Language` 元数据共 146 项）。本项目已翻译全部 144 条官方文本；其余尚未接入 KSA 官方语言表的硬编码界面文字仍为英文。
+
+## 兼容性
+
+| 项目 | 版本 / 说明 |
+| --- | --- |
+| KSA | `v2026.11.25.5949`（Linux x86_64 原生版） |
+| 注入方式 | `.NET 10 DOTNET_STARTUP_HOOKS`（无需 Windows 版 StarMap） |
+| 目标框架 | `.NET 10.0` |
+| Mod 版本 | `0.1.0-linux.1` |
+
+## 特性与 Linux 适配说明
+
+1. **零 StarMap、零修改游戏文件**：
+   `StarMap` 目前仅提供 Windows 发行版（`StarMap.exe`）。由于 Linux 版 KSA 基于 .NET 10 运行且未禁用 Startup Hooks，本项目直接通过 `DOTNET_STARTUP_HOOKS` 加载 `KSA-ZhHans.Loader.dll`，不修改 `KSA.dll`、游戏原始资源或存档。
+2. **完整翻译 144 条官方语言表文本**：
+   覆盖提示（`Alert*`）、飞行计算机提示（`FlightComputerTooltip*`）、生命保障与任务规划（`LifeSupportTooltip*`、`TransferPlanner*`）、乘员时钟（`CrewClock*`）、发射检查（`LaunchMenu*`、`LaunchCheck*`）、存档提示（`SaveTooltip*`）与设置项（`SettingsSimulation*`）等全部官方条目。
+3. **自动激活语言提供器与字体修复**：
+   - 自动读取 `Languages/zh-CN.resx` 并安装 `Brutal.Localization.LStrings` 文本提供器（未命中键会回退到原有提供器）。
+   - 自动将 Mod 目录下的 `NotoSansSC-Regular.ttf` 补入 `FontManager._fontFiles` 与 `FontFiles`，切换字体并触发 `Program.ScheduleFontRebuild()`。
+   - 若字体指针校验失败，自动回退到 `JetBrainsMono-Regular` 防止界面崩溃。
+4. **子进程安全与清单开关**：
+   - `StartupHook.Initialize()` 会检查入口程序集名称是否为 `KSA`，不会在 `Brutal.Monitor.Subprocess` 等子进程中误加载。
+   - 会读取玩家目录 `manifest.toml` 中 `KSA-ZhHans` 的 `enabled` 状态，设为 `false` 时自动跳过注入。
+5. **针对 ImGui `stb_truetype` 的字体适配**：
+   Linux 版 `libimgui.so` 使用 `stb_truetype` 光栅化（不支持 CFF/OTF `.ttc` 或未实例化可变字体）。`NotoSansSC-Regular.ttf` 由 Google Fonts 的 `NotoSansSC[wght].ttf` 实例化为静态 400 字重 TrueType（`glyf`）字体并按译文字符集裁剪生成。
+
+## 快速安装与启动
+
+### 方式一：使用发布压缩包
+
+1. 从本仓库 Releases 下载 `KSA-ZhHans-Linux-<version>.tar.gz`（或 `.zip`）。
+2. 解压后将 `KSA-ZhHans` 文件夹放入玩家 Mod 目录：
+
+   ```text
+   ~/Documents/My Games/Kitten Space Agency/mods/KSA-ZhHans
+   ```
+
+3. 运行安装脚本启用 `manifest.toml`（可选加 `--desktop` 生成桌面启动器）：
+
+   ```bash
+   cd ~/Documents/My\ Games/Kitten\ Space\ Agency/mods/KSA-ZhHans
+   ./tools/install.sh --desktop
+   ```
+
+   如果解压包仅包含运行时文件（无 `tools/install.sh`），也可以手动在 `~/Documents/My Games/Kitten Space Agency/manifest.toml` 末尾添加：
+
+   ```toml
+   [[mods]]
+   id = "KSA-ZhHans"
+   enabled = true
+   ```
+
+4. 启动游戏：
+
+   ```bash
+   ~/Documents/My\ Games/Kitten\ Space\ Agency/mods/KSA-ZhHans/launch-ksa-zh.sh
+   ```
+
+   如果你的游戏不在默认目录 `~/Games/Ahwoo/Kitten Space Agency`，可通过环境变量指定：
+
+   ```bash
+   KSA_DIR="/path/to/Kitten Space Agency" ./launch-ksa-zh.sh
+   ```
+
+### 方式二：从源码构建安装
+
+需要本机已安装 **.NET 10 SDK**、**Python 3** 与 `fonttools`（仅需要重新生成字体子集时）。
+
+```bash
+git clone https://github.com/HX-Lin/KSA-ZhHans-Linux.git
+cd KSA-ZhHans-Linux
+./tools/build.sh
+./tools/install.sh --desktop
+```
+
+### 在 Steam / 自定义启动器中使用
+
+在启动命令中设置 `DOTNET_STARTUP_HOOKS` 环境变量即可（例如 Steam 启动选项）：
+
+```bash
+DOTNET_STARTUP_HOOKS="$HOME/Documents/My Games/Kitten Space Agency/mods/KSA-ZhHans/KSA-ZhHans.Loader.dll" %command%
+```
+
+启动后在控制台看到 `[KSA-ZhHans] Loaded 144 Simplified Chinese strings.` 与 `[KSA-ZhHans] Activated font 'NotoSansSC-Regular'.`，且按空格暂停时显示“模拟已暂停”，即表示汉化生效。
+
+## 卸载
+
+1. 关闭游戏。
+2. 运行卸载脚本（加 `--purge` 会同时删除 Mod 文件夹）：
+
+   ```bash
+   ./tools/uninstall.sh --purge
+   ```
+
+   或手动从 `~/Documents/My Games/Kitten Space Agency/manifest.toml` 中删除 `KSA-ZhHans` 条目并移除 `mods/KSA-ZhHans` 文件夹，之后使用原版启动方式启动即可。
+3. 如 `settings.toml` 中仍保留 `font = "NotoSansSC-Regular"`，可在游戏 Interface 设置中改回 `JetBrainsMono-Regular`。
+
+## 译文更新、字体子集与打包
+
+- **校验译文与字体覆盖率**：
+
+  ```bash
+  python3 tools/validate-resx.py
+  ```
+
+- **重新生成字体子集**（会自动下载 Google Fonts `NotoSansSC[wght].ttf` 到 `tools/font-source/` 并实例化为静态 TrueType 字体）：
+
+  ```bash
+  ./tools/build-font-subset.sh
+  ```
+
+- **构建发布包**（在 `dist/` 生成 `.tar.gz`、`.zip`、源码包及 `SHA256SUMS.txt`，自动剔除游戏 DLL）：
+
+  ```bash
+  ./tools/package-release.sh
+  ```
+
+## 致谢与许可证
+
+- 感谢 [GaiusCassiusLonginus/KSA-ZhHans](https://github.com/GaiusCassiusLonginus/KSA-ZhHans) 对 KSA 本地化提供器机制与 `FontManager._fontFiles` 问题的探索与开源参考。
+- 本项目代码与文档采用 [MIT License](LICENSE.txt)。
+- `NotoSansSC-Regular.ttf` 来自 Google Fonts Noto Sans SC，采用 [SIL Open Font License 1.1](FONT-LICENSE.txt)，详情见 [FONT-SOURCE.md](FONT-SOURCE.md)。
+- 本项目不包含也不分发 KSA 游戏本体、游戏 DLL 或原始美术资源。
+
+欢迎在提交译文或代码前阅读 [CONTRIBUTING.md](CONTRIBUTING.md)。
