@@ -704,4 +704,984 @@ The 'Font' value is a special entry that will be used to select which game font 
         <value>载有小猫乘员的航天器及其最紧缺区域可维持的时间。选择标签页可查看该航天器，但不会直接接管控制权。</value>
         <comment>A vessel with kittens aboard, and how long its worst zone lasts. Selecting a tab shows that vessel without taking control of it.</comment>
     </data>
+    <data name="AlertNoEnginesActive" xml:space="preserve">
+        <value>当前没有启用的发动机</value>
+        <comment>No active engines</comment>
+    </data>
+    <data name="AlertLifeSupportLow" xml:space="preserve">
+        <value>生命保障补给偏低</value>
+        <comment>Life support low</comment>
+    </data>
+    <data name="AlertLifeSupportOut" xml:space="preserve">
+        <value>生命保障补给耗尽</value>
+        <comment>Life support out</comment>
+    </data>
+    <data name="AlertFuelTransferNoPower" xml:space="preserve">
+        <value>燃料转移需要电力</value>
+        <comment>Tank transfer requires electrical power</comment>
+    </data>
+    <data name="AlertFuelTransferDonorDisabled" xml:space="preserve">
+        <value>燃料转移受阻：源储罐已禁用</value>
+        <comment>Tank transfer blocked: use is disabled on the source tank</comment>
+    </data>
+    <data name="AlertThrottleGLoadLimited" xml:space="preserve">
+        <value>节流阀已受限以避免超过过载上限</value>
+        <comment>Throttle limited to stay under the g-force limit</comment>
+    </data>
+    <data name="AlertNearLimitGForce" xml:space="preserve">
+        <value>航天器已接近最大过载极限！</value>
+        <comment>Vehicle is close to its maximum g-force load!</comment>
+    </data>
+    <data name="AlertNearLimitAerodynamic" xml:space="preserve">
+        <value>航天器已接近最大气动载荷极限！</value>
+        <comment>Vehicle is close to its maximum aerodynamic load!</comment>
+    </data>
+    <data name="AlertAutoBurnStageRanDry" xml:space="preserve">
+        <value>自动点火已暂停：当前级推进剂耗尽。请分离分级后重新开启自动点火以完成机动。</value>
+        <comment>Auto burn paused: stage ran dry. Stage, then turn Auto back on to finish the burn.</comment>
+    </data>
+    <data name="AlertAutoBurnStageRanDryVehicle" xml:space="preserve">
+        <value>{Vehicle}：自动点火已暂停，当前级推进剂耗尽。请分离分级后重新开启自动点火以完成机动。</value>
+        <comment>{Vehicle}: auto burn paused, stage ran dry. Stage, then turn Auto back on to finish the burn.</comment>
+    </data>
+    <data name="AlertNearLimitHydrodynamic" xml:space="preserve">
+        <value>航天器已接近最大水动力载荷极限！</value>
+        <comment>Vehicle is close to its maximum hydrodynamic load!</comment>
+    </data>
+    <data name="AlertWreckageGroundImpact" xml:space="preserve">
+        <value>航天器因高速撞击地面而损毁！</value>
+        <comment>Vehicle destroyed by hard impact with the ground!</comment>
+    </data>
+    <data name="AlertWreckageOceanImpact" xml:space="preserve">
+        <value>航天器因高速撞击海面而损毁！</value>
+        <comment>Vehicle destroyed by hard impact with the ocean!</comment>
+    </data>
+    <data name="AlertWreckageCollision" xml:space="preserve">
+        <value>航天器因碰撞而损毁！</value>
+        <comment>Vehicle destroyed by a collision!</comment>
+    </data>
+    <data name="AlertWreckageExcessiveGForce" xml:space="preserve">
+        <value>航天器因过载过大而解体！</value>
+        <comment>Vehicle destroyed by excessive g-force!</comment>
+    </data>
+    <data name="AlertWreckageAerodynamicForces" xml:space="preserve">
+        <value>航天器因气动力过大而解体！</value>
+        <comment>Vehicle destroyed by excessive aerodynamic forces!</comment>
+    </data>
+    <data name="AlertWreckageHydrodynamicForces" xml:space="preserve">
+        <value>航天器因水动力过大而解体！</value>
+        <comment>Vehicle destroyed by excessive hydrodynamic forces!</comment>
+    </data>
+    <data name="EditorUndoAlert" xml:space="preserve">
+        <value>撤销：{Action}</value>
+        <comment>Undo: {Action}</comment>
+    </data>
+    <data name="EditorRedoAlert" xml:space="preserve">
+        <value>重做：{Action}</value>
+        <comment>Redo: {Action}</comment>
+    </data>
+    <data name="EditorHistoryEdit" xml:space="preserve">
+        <value>编辑</value>
+        <comment>Edit</comment>
+    </data>
+    <data name="EditorHistoryAddPart" xml:space="preserve">
+        <value>添加部件</value>
+        <comment>Add part</comment>
+    </data>
+    <data name="EditorHistoryPlacePart" xml:space="preserve">
+        <value>放置部件</value>
+        <comment>Place part</comment>
+    </data>
+    <data name="EditorHistoryTransformPart" xml:space="preserve">
+        <value>移动/旋转部件</value>
+        <comment>Transform part</comment>
+    </data>
+    <data name="EditorHistoryResetRotation" xml:space="preserve">
+        <value>重置旋转</value>
+        <comment>Reset rotation</comment>
+    </data>
+    <data name="EditorHistoryDeletePart" xml:space="preserve">
+        <value>删除部件</value>
+        <comment>Delete part</comment>
+    </data>
+    <data name="EditorHistoryReroot" xml:space="preserve">
+        <value>重设根部件</value>
+        <comment>Reroot</comment>
+    </data>
+    <data name="EditorHistoryCopyTree" xml:space="preserve">
+        <value>复制部件树</value>
+        <comment>Copy tree</comment>
+    </data>
+    <data name="EditorHistoryFocusTree" xml:space="preserve">
+        <value>切换聚焦部件树</value>
+        <comment>Switch focused tree</comment>
+    </data>
+    <data name="EditorHistoryLoadVehicle" xml:space="preserve">
+        <value>加载航天器</value>
+        <comment>Load vehicle</comment>
+    </data>
+    <data name="EditorHistoryAddFuelLine" xml:space="preserve">
+        <value>添加燃料管线</value>
+        <comment>Add fuel line</comment>
+    </data>
+    <data name="EditorHistoryRemoveFuelLine" xml:space="preserve">
+        <value>移除燃料管线</value>
+        <comment>Remove fuel line</comment>
+    </data>
+    <data name="EditorHistoryEditFuelLine" xml:space="preserve">
+        <value>编辑燃料管线</value>
+        <comment>Edit fuel line</comment>
+    </data>
+    <data name="EditorHistoryFlowRule" xml:space="preserve">
+        <value>修改流向规则</value>
+        <comment>Change flow rule</comment>
+    </data>
+    <data name="EditorHistoryResourceGroup" xml:space="preserve">
+        <value>修改资源分组</value>
+        <comment>Change resource group</comment>
+    </data>
+    <data name="EditorHistoryStaging" xml:space="preserve">
+        <value>修改分级</value>
+        <comment>Change staging</comment>
+    </data>
+    <data name="EditorHistorySequence" xml:space="preserve">
+        <value>修改动作序列</value>
+        <comment>Change sequence</comment>
+    </data>
+    <data name="EditorHistoryPartSettings" xml:space="preserve">
+        <value>修改部件设置</value>
+        <comment>Change part settings</comment>
+    </data>
+    <data name="EditorHistorySwapVariant" xml:space="preserve">
+        <value>部件变体</value>
+        <comment>Part Variant</comment>
+    </data>
+    <data name="EditorHistoryMission" xml:space="preserve">
+        <value>任务计划</value>
+        <comment>Mission</comment>
+    </data>
+    <data name="EditorSettingThrustProfile" xml:space="preserve">
+        <value>推力曲线</value>
+        <comment>Thrust Profile</comment>
+    </data>
+    <data name="EditorSettingReaction" xml:space="preserve">
+        <value>化学反应</value>
+        <comment>Reaction</comment>
+    </data>
+    <data name="EditorSettingAreaRatioMultiplier" xml:space="preserve">
+        <value>面积比倍率</value>
+        <comment>Area Ratio Multiplier</comment>
+    </data>
+    <data name="EditorSettingRefill" xml:space="preserve">
+        <value>补充加注</value>
+        <comment>Refill</comment>
+    </data>
+    <data name="EditorSettingNozzleAreaRatio" xml:space="preserve">
+        <value>喷管面积比</value>
+        <comment>Nozzle Area Ratio</comment>
+    </data>
+    <data name="EditorSettingCanopies" xml:space="preserve">
+        <value>伞衣数量</value>
+        <comment>Canopies</comment>
+    </data>
+    <data name="EditorSettingCanopyColor" xml:space="preserve">
+        <value>伞衣颜色</value>
+        <comment>Canopy Color</comment>
+    </data>
+    <data name="EditorSettingDiameter" xml:space="preserve">
+        <value>直径</value>
+        <comment>Diameter</comment>
+    </data>
+    <data name="EditorSettingReefRatio" xml:space="preserve">
+        <value>收口比例</value>
+        <comment>Reef Ratio</comment>
+    </data>
+    <data name="EditorSettingReefDuration" xml:space="preserve">
+        <value>收口持续时间</value>
+        <comment>Reef Duration</comment>
+    </data>
+    <data name="EditorSettingRiserLength" xml:space="preserve">
+        <value>伞绳长度</value>
+        <comment>Riser Length</comment>
+    </data>
+    <data name="EditorSettingDeployAltitude" xml:space="preserve">
+        <value>展开高度</value>
+        <comment>Deploy Altitude</comment>
+    </data>
+    <data name="EditorSettingGLimit" xml:space="preserve">
+        <value>过载限制</value>
+        <comment>G-Limit</comment>
+    </data>
+    <data name="EditorSettingCutInSequence" xml:space="preserve">
+        <value>按序切断</value>
+        <comment>Cut In Sequence</comment>
+    </data>
+    <data name="EditorSettingContents" xml:space="preserve">
+        <value>内部装填物</value>
+        <comment>Contents</comment>
+    </data>
+    <data name="EditorSettingRoleAffinity" xml:space="preserve">
+        <value>用途亲和度</value>
+        <comment>Role Affinity</comment>
+    </data>
+    <data name="EditorSettingPropellantUse" xml:space="preserve">
+        <value>推进剂用途</value>
+        <comment>Propellant Use</comment>
+    </data>
+    <data name="EditorSettingSupplyUse" xml:space="preserve">
+        <value>补给用途</value>
+        <comment>Supply Use</comment>
+    </data>
+    <data name="EditorSettingVolume" xml:space="preserve">
+        <value>容积</value>
+        <comment>Volume</comment>
+    </data>
+    <data name="EditorSettingVolumeOf" xml:space="preserve">
+        <value>容积 - {Substance}</value>
+        <comment>Volume - {Substance}</comment>
+    </data>
+    <data name="EditorSettingAuto" xml:space="preserve">
+        <value>自动</value>
+        <comment>Auto</comment>
+    </data>
+    <data name="EditorSettingRoleAffinityHeading" xml:space="preserve">
+        <value>用途亲和度：</value>
+        <comment>Role Affinity:</comment>
+    </data>
+    <data name="EditorRefillConsumables" xml:space="preserve">
+        <value>补满消耗品</value>
+        <comment>REFILL CONSUMABLES</comment>
+    </data>
+    <data name="EditorSettingCreateNewVehicle" xml:space="preserve">
+        <value>新建航天器</value>
+        <comment>Create New Vehicle</comment>
+    </data>
+    <data name="EditorSettingDecouplerEnabled" xml:space="preserve">
+        <value>启用分离器</value>
+        <comment>Decoupler Enabled</comment>
+    </data>
+    <data name="EditorSettingCharge" xml:space="preserve">
+        <value>电量</value>
+        <comment>Charge</comment>
+    </data>
+    <data name="EditorSettingMeals" xml:space="preserve">
+        <value>餐食</value>
+        <comment>Meals</comment>
+    </data>
+    <data name="EditorSettingCanisters" xml:space="preserve">
+        <value>二氧化碳吸附罐</value>
+        <comment>CO₂ Canisters</comment>
+    </data>
+    <data name="EditorSettingDeploy" xml:space="preserve">
+        <value>展开</value>
+        <comment>Deploy</comment>
+    </data>
+    <data name="EditorSettingRetract" xml:space="preserve">
+        <value>收回</value>
+        <comment>Retract</comment>
+    </data>
+    <data name="EditorSettingActuate" xml:space="preserve">
+        <value>作动</value>
+        <comment>Actuate</comment>
+    </data>
+    <data name="EditorSettingLightSwitch" xml:space="preserve">
+        <value>照明开关</value>
+        <comment>Light Switch</comment>
+    </data>
+    <data name="EditorSettingPowerSwitch" xml:space="preserve">
+        <value>电源开关</value>
+        <comment>Power Switch</comment>
+    </data>
+    <data name="EditorSettingStandbyInStorms" xml:space="preserve">
+        <value>辐射风暴时待机</value>
+        <comment>Standby In Storms</comment>
+    </data>
+    <data name="SettingsWindowTitle" xml:space="preserve">
+        <value>设置</value>
+        <comment>Settings</comment>
+    </data>
+    <data name="SettingsTabsId" xml:space="preserve">
+        <value>Tabs</value>
+        <comment>Tabs</comment>
+    </data>
+    <data name="SettingsMenuApply" xml:space="preserve">
+        <value>应用</value>
+        <comment>Apply</comment>
+    </data>
+    <data name="SettingsMenuCancel" xml:space="preserve">
+        <value>取消</value>
+        <comment>Cancel</comment>
+    </data>
+    <data name="SettingsMenuResetSettings" xml:space="preserve">
+        <value>重置设置</value>
+        <comment>Reset Settings</comment>
+    </data>
+    <data name="SettingsMenuDiscard" xml:space="preserve">
+        <value>放弃更改</value>
+        <comment>Discard</comment>
+    </data>
+    <data name="SettingsMenuResetKeybindings" xml:space="preserve">
+        <value>重置键位</value>
+        <comment>Reset Keybindings</comment>
+    </data>
+    <data name="SettingsDisplayMode" xml:space="preserve">
+        <value>显示模式</value>
+        <comment>Mode</comment>
+    </data>
+    <data name="SettingsDisplayScreen" xml:space="preserve">
+        <value>显示器</value>
+        <comment>Screen</comment>
+    </data>
+    <data name="SettingsDisplayResolution" xml:space="preserve">
+        <value>分辨率</value>
+        <comment>Resolution</comment>
+    </data>
+    <data name="SettingsDisplayRefreshRate" xml:space="preserve">
+        <value>刷新率</value>
+        <comment>Refresh Rate</comment>
+    </data>
+    <data name="SettingsDisplayAntiAliasing" xml:space="preserve">
+        <value>抗锯齿</value>
+        <comment>Anti-Aliasing</comment>
+    </data>
+    <data name="SettingsDisplayFieldOfView" xml:space="preserve">
+        <value>视场角</value>
+        <comment>Field of View</comment>
+    </data>
+    <data name="SettingsDisplayVsync" xml:space="preserve">
+        <value>垂直同步</value>
+        <comment>Vsync</comment>
+    </data>
+    <data name="SettingsDisplayHdr" xml:space="preserve">
+        <value>HDR（实验性）</value>
+        <comment>HDR (Experimental)</comment>
+    </data>
+    <data name="SettingsDisplayHdrFormat" xml:space="preserve">
+        <value>HDR 格式</value>
+        <comment>HDR Format</comment>
+    </data>
+    <data name="SettingsDisplayHdrUiBrightness" xml:space="preserve">
+        <value>HDR 界面亮度</value>
+        <comment>HDR UI Brightness</comment>
+    </data>
+    <data name="SettingsDisplayHdrScenePaperWhite" xml:space="preserve">
+        <value>HDR 场景纸白亮度</value>
+        <comment>HDR Scene Paper White</comment>
+    </data>
+    <data name="SettingsDisplayHdrPeakBrightness" xml:space="preserve">
+        <value>HDR 峰值亮度</value>
+        <comment>HDR Peak Brightness</comment>
+    </data>
+    <data name="SettingsDisplayFrameQueueLimit" xml:space="preserve">
+        <value>预排队帧数</value>
+        <comment>Frames Queued Ahead</comment>
+    </data>
+    <data name="SettingsDisplayMaxFrameRate" xml:space="preserve">
+        <value>最大帧率</value>
+        <comment>Max Frame Rate</comment>
+    </data>
+    <data name="SettingsDisplayAlwaysOnTop" xml:space="preserve">
+        <value>窗口置顶</value>
+        <comment>Always on Top</comment>
+    </data>
+    <data name="SettingsGraphicsGeneral" xml:space="preserve">
+        <value>常规</value>
+        <comment>General</comment>
+    </data>
+    <data name="SettingsGraphicsStars" xml:space="preserve">
+        <value>恒星</value>
+        <comment>Stars</comment>
+    </data>
+    <data name="SettingsGraphicsMilkyWayQuality" xml:space="preserve">
+        <value>银河系质量</value>
+        <comment>Milky Way Quality</comment>
+    </data>
+    <data name="SettingsGraphicsAmbientOcclusion" xml:space="preserve">
+        <value>环境光遮蔽</value>
+        <comment>Ambient Occlusion</comment>
+    </data>
+    <data name="SettingsGraphicsThinFilmInterference" xml:space="preserve">
+        <value>薄膜干涉</value>
+        <comment>Thin Film Interference</comment>
+    </data>
+    <data name="SettingsGraphicsTonemapper" xml:space="preserve">
+        <value>色调映射器</value>
+        <comment>Tonemapper</comment>
+    </data>
+    <data name="SettingsGraphicsTonemapExposure" xml:space="preserve">
+        <value>色调映射曝光</value>
+        <comment>Tonemap Exposure</comment>
+    </data>
+    <data name="SettingsGraphicsTonemapGamma" xml:space="preserve">
+        <value>色调映射伽马</value>
+        <comment>Tonemap Gamma</comment>
+    </data>
+    <data name="SettingsGraphicsUiPixelCulling" xml:space="preserve">
+        <value>界面像素剔除</value>
+        <comment>UI Pixel Culling</comment>
+    </data>
+    <data name="SettingsGraphicsSpecularAntiAliasing" xml:space="preserve">
+        <value>高光抗锯齿</value>
+        <comment>Specular Anti-Aliasing</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsRegion" xml:space="preserve">
+        <value>阴影</value>
+        <comment>Shadows</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsLights" xml:space="preserve">
+        <value>光源阴影</value>
+        <comment>Lights</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsLightsSize" xml:space="preserve">
+        <value>光源阴影贴图大小</value>
+        <comment>Lights Size</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsLightsSlots" xml:space="preserve">
+        <value>光源阴影槽位</value>
+        <comment>Lights Slots</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsHardShadowsOnly" xml:space="preserve">
+        <value>仅硬阴影</value>
+        <comment>Hard Shadows Only</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsVessels" xml:space="preserve">
+        <value>航天器阴影</value>
+        <comment>Vessels</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsVesselOnVolumetricExhausts" xml:space="preserve">
+        <value>航天器在体积尾焰上的投影</value>
+        <comment>Vessel Shadows On Volumetric Exhausts</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsTerrain" xml:space="preserve">
+        <value>地形阴影</value>
+        <comment>Terrain</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsTerrainMap" xml:space="preserve">
+        <value>地形阴影贴图</value>
+        <comment>Terrain Map</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsCascadedShadowMap" xml:space="preserve">
+        <value>级联阴影贴图</value>
+        <comment>Cascaded Shadow Map</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsCascadedShadowFilter" xml:space="preserve">
+        <value>级联阴影过滤</value>
+        <comment>Cascaded Shadow Filter</comment>
+    </data>
+    <data name="ShadowFilterTooltip_Hard" xml:space="preserve">
+        <value>无过滤 —— 开销最低，但阴影锯齿非常明显</value>
+        <comment>No filtering - cheapest option but results in very pixelated shadows</comment>
+    </data>
+    <data name="ShadowFilterTooltip_Pcf" xml:space="preserve">
+        <value>简单盒式过滤 —— 固定模糊，性能开销较低</value>
+        <comment>Simple box filter - fixed blur with cheap performance</comment>
+    </data>
+    <data name="ShadowFilterTooltip_Pcss" xml:space="preserve">
+        <value>半影遮蔽 —— 视觉效果最佳，性能开销较高</value>
+        <comment>Penumbra occlusion - best visual at a higher performance cost</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsSkybox" xml:space="preserve">
+        <value>天空盒阴影</value>
+        <comment>Skybox</comment>
+    </data>
+    <data name="SettingsGraphicsShadowsClouds" xml:space="preserve">
+        <value>云层阴影</value>
+        <comment>Clouds</comment>
+    </data>
+    <data name="SettingsGraphicsTexturesRegion" xml:space="preserve">
+        <value>纹理</value>
+        <comment>Textures</comment>
+    </data>
+    <data name="SettingsGraphicsTexturesVessels" xml:space="preserve">
+        <value>航天器纹理</value>
+        <comment>Vessels</comment>
+    </data>
+    <data name="SettingsGraphicsTexturesTerrains" xml:space="preserve">
+        <value>地形纹理</value>
+        <comment>Terrains</comment>
+    </data>
+    <data name="SettingsGraphicsTexturesPartThumbnails" xml:space="preserve">
+        <value>部件缩略图</value>
+        <comment>Part Thumbnails</comment>
+    </data>
+    <data name="SettingsGraphicsTextureStreamingRegion" xml:space="preserve">
+        <value>纹理流送</value>
+        <comment>Texture Streaming</comment>
+    </data>
+    <data name="SettingsGraphicsTextureStreamingEnabled" xml:space="preserve">
+        <value>启用</value>
+        <comment>Enabled</comment>
+    </data>
+    <data name="SettingsGraphicsTextureStreamingBudget" xml:space="preserve">
+        <value>显存预算</value>
+        <comment>VRAM Budget</comment>
+    </data>
+    <data name="SettingsGraphicsTerrainRegion" xml:space="preserve">
+        <value>地形</value>
+        <comment>Terrain</comment>
+    </data>
+    <data name="SettingsGraphicsTerrainTessellation" xml:space="preserve">
+        <value>曲面细分</value>
+        <comment>Tessellation</comment>
+    </data>
+    <data name="SettingsGraphicsGroundClutterRegion" xml:space="preserve">
+        <value>地表植被与碎石</value>
+        <comment>Ground Clutter</comment>
+    </data>
+    <data name="SettingsGraphicsGroundClutter" xml:space="preserve">
+        <value>地表植被与碎石</value>
+        <comment>Ground Clutter</comment>
+    </data>
+    <data name="SettingsGraphicsGroundClutterTerrainBlending" xml:space="preserve">
+        <value>地形融合</value>
+        <comment>Terrain Blending</comment>
+    </data>
+    <data name="SettingsGraphicsGroundClutterShadowCasting" xml:space="preserve">
+        <value>投射阴影</value>
+        <comment>Cast Shadows</comment>
+    </data>
+    <data name="SettingsGraphicsOceanRegion" xml:space="preserve">
+        <value>海洋</value>
+        <comment>Ocean</comment>
+    </data>
+    <data name="SettingsGraphicsOcean" xml:space="preserve">
+        <value>海洋</value>
+        <comment>Ocean</comment>
+    </data>
+    <data name="SettingsGraphicsOceanSimulationQuality" xml:space="preserve">
+        <value>模拟质量</value>
+        <comment>Simulation Quality</comment>
+    </data>
+    <data name="SettingsGraphicsOceanHeightQueries" xml:space="preserve">
+        <value>高度查询</value>
+        <comment>Height queries</comment>
+    </data>
+    <data name="SettingsGraphicsPlanetaryRingsRegion" xml:space="preserve">
+        <value>行星环</value>
+        <comment>Planetary rings</comment>
+    </data>
+    <data name="SettingsGraphicsPlanetaryRings" xml:space="preserve">
+        <value>行星环</value>
+        <comment>Rings</comment>
+    </data>
+    <data name="SettingsGraphicsPlanetaryRingsVolumetricDust" xml:space="preserve">
+        <value>体积尘埃</value>
+        <comment>Volumetric dust</comment>
+    </data>
+    <data name="SettingsGraphicsPlanetaryRingsMeshes" xml:space="preserve">
+        <value>网格</value>
+        <comment>Meshes</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsRegion" xml:space="preserve">
+        <value>体积效果</value>
+        <comment>Volumetrics</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsAtmosphere" xml:space="preserve">
+        <value>大气层</value>
+        <comment>Atmosphere</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsGodrays" xml:space="preserve">
+        <value>丁达尔光束</value>
+        <comment>Godrays</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsClouds" xml:space="preserve">
+        <value>云层</value>
+        <comment>Clouds</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsCloudAmbientLight" xml:space="preserve">
+        <value>云层环境光</value>
+        <comment>Cloud ambient light</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsAurora" xml:space="preserve">
+        <value>极光</value>
+        <comment>Aurora</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsAuroraQuality" xml:space="preserve">
+        <value>极光质量</value>
+        <comment>Aurora quality</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsPlumeTrails" xml:space="preserve">
+        <value>羽流尾迹</value>
+        <comment>Plume trails</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsPlumeTrailShadows" xml:space="preserve">
+        <value>羽流尾迹阴影</value>
+        <comment>Plume trail shadows</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsExplosions" xml:space="preserve">
+        <value>爆炸效果</value>
+        <comment>Explosions</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsExplosionQuality" xml:space="preserve">
+        <value>爆炸质量</value>
+        <comment>Explosion quality</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsMaxExplosionInstances" xml:space="preserve">
+        <value>最大爆炸实例数</value>
+        <comment>Maximum Explosion Instances</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsCloudQuality" xml:space="preserve">
+        <value>云层与尾迹升采样</value>
+        <comment>Cloud and trails upscaling</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsExhaustQuality" xml:space="preserve">
+        <value>尾焰质量</value>
+        <comment>Exhaust Quality</comment>
+    </data>
+    <data name="SettingsGraphicsVolumetricsMaxExhaustInstances" xml:space="preserve">
+        <value>最大尾焰实例数</value>
+        <comment>Maximum Exhaust Instances</comment>
+    </data>
+    <data name="SettingsGraphicsBloomsRegion" xml:space="preserve">
+        <value>泛光、太阳与镜头光晕</value>
+        <comment>Blooms, The Sun, and Lens Flares</comment>
+    </data>
+    <data name="SettingsGraphicsBloomsLensFlares" xml:space="preserve">
+        <value>镜头光晕</value>
+        <comment>Lens Flares</comment>
+    </data>
+    <data name="SettingsGraphicsBloomsLensFlareIntensities" xml:space="preserve">
+        <value>镜头光晕强度</value>
+        <comment>Lens Flare Intensities</comment>
+    </data>
+    <data name="SettingsGraphicsBloomsGlobalBloom" xml:space="preserve">
+        <value>全局泛光</value>
+        <comment>Global Bloom</comment>
+    </data>
+    <data name="SettingsGraphicsBloomsThresholdBloom" xml:space="preserve">
+        <value>阈值泛光</value>
+        <comment>Threshold Bloom</comment>
+    </data>
+    <data name="SettingsGraphicsDistantGlintsRegion" xml:space="preserve">
+        <value>远距闪光</value>
+        <comment>Distant Glints</comment>
+    </data>
+    <data name="SettingsGraphicsDistantGlints" xml:space="preserve">
+        <value>显示远距闪光</value>
+        <comment>Show Distant Glints</comment>
+    </data>
+    <data name="SettingsGraphicsVesselEffectsRegion" xml:space="preserve">
+        <value>航天器特效</value>
+        <comment>Vessel Effects</comment>
+    </data>
+    <data name="SettingsGraphicsVesselFrost" xml:space="preserve">
+        <value>结霜</value>
+        <comment>Frost</comment>
+    </data>
+    <data name="SettingsGraphicsVesselWater" xml:space="preserve">
+        <value>水渍</value>
+        <comment>Water</comment>
+    </data>
+    <data name="SettingsGraphicsVesselDeformation" xml:space="preserve">
+        <value>撞击凹痕</value>
+        <comment>Impact Dents</comment>
+    </data>
+    <data name="SettingsGraphicsVesselDeformationQuality" xml:space="preserve">
+        <value>撞击凹痕质量</value>
+        <comment>Impact Dent Quality</comment>
+    </data>
+    <data name="SettingsGraphicsKittensRegion" xml:space="preserve">
+        <value>小猫</value>
+        <comment>Kittens</comment>
+    </data>
+    <data name="SettingsGraphicsKittensFurQuality" xml:space="preserve">
+        <value>毛发质量</value>
+        <comment>Fur Quality</comment>
+    </data>
+    <data name="SettingsGraphicsParticlesRegion" xml:space="preserve">
+        <value>粒子</value>
+        <comment>Particles</comment>
+    </data>
+    <data name="SettingsGraphicsParticles" xml:space="preserve">
+        <value>粒子</value>
+        <comment>Particles</comment>
+    </data>
+    <data name="SettingsGraphicsParticleQuality" xml:space="preserve">
+        <value>粒子质量</value>
+        <comment>Particle Quality</comment>
+    </data>
+    <data name="SettingsGraphicsAmbientOcclusionRegion" xml:space="preserve">
+        <value>环境光遮蔽</value>
+        <comment>Ambient Occlusion</comment>
+    </data>
+    <data name="SettingsGraphicsAmbientOcclusionQuality" xml:space="preserve">
+        <value>质量</value>
+        <comment>Quality</comment>
+    </data>
+    <data name="SettingsGraphicsAmbientOcclusionBlurPasses" xml:space="preserve">
+        <value>模糊通道数</value>
+        <comment>Blur Passes</comment>
+    </data>
+    <data name="SettingsGraphicsRaytracingRegion" xml:space="preserve">
+        <value>光线追踪</value>
+        <comment>Raytracing</comment>
+    </data>
+    <data name="SettingsGraphicsRaytracingIvaRayTracing" xml:space="preserve">
+        <value>舱内光线追踪</value>
+        <comment>IVA Ray Tracing</comment>
+    </data>
+    <data name="SettingsGraphicsRaytracingReflectionBounces" xml:space="preserve">
+        <value>反射反弹次数</value>
+        <comment>Reflection Bounces</comment>
+    </data>
+    <data name="SettingsGraphicsRaytracingOpaqueReflectionResolutionScale" xml:space="preserve">
+        <value>不透明反射分辨率缩放</value>
+        <comment>Opaque Reflection Resolution Scale</comment>
+    </data>
+    <data name="SettingsGraphicsRaytracingTranslucentReflectionResolutionScale" xml:space="preserve">
+        <value>半透明反射分辨率缩放</value>
+        <comment>Translucent Reflection Resolution Scale</comment>
+    </data>
+    <data name="SettingsGraphicsRaytracingIndirectLightingBounces" xml:space="preserve">
+        <value>间接光照反弹次数</value>
+        <comment>Indirect Lighting Bounces</comment>
+    </data>
+    <data name="SettingsGraphicsRaytracingIndirectLightingResolutionScale" xml:space="preserve">
+        <value>间接光照分辨率缩放</value>
+        <comment>Indirect Lighting Resolution Scale</comment>
+    </data>
+    <data name="SettingsGraphicsRaytracingShadowResolutionScale" xml:space="preserve">
+        <value>阴影分辨率缩放</value>
+        <comment>Shadow Resolution Scale</comment>
+    </data>
+    <data name="SettingsGraphicsDebugRegion" xml:space="preserve">
+        <value>调试</value>
+        <comment>Debug</comment>
+    </data>
+    <data name="SettingsGraphicsDebugShaderHotReloading" xml:space="preserve">
+        <value>着色器热重载（启用需要重启）。</value>
+        <comment>Shader hot reloading (enabling requires restart).</comment>
+    </data>
+    <data name="SettingsGraphicsDebugPipelineCache" xml:space="preserve">
+        <value>管线缓存</value>
+        <comment>Pipeline Cache</comment>
+    </data>
+    <data name="SettingsAudioGeneral" xml:space="preserve">
+        <value>常规</value>
+        <comment>General</comment>
+    </data>
+    <data name="SettingsAudioMasterVolume" xml:space="preserve">
+        <value>主音量</value>
+        <comment>Master Volume</comment>
+    </data>
+    <data name="SettingsAudioSfxVolume" xml:space="preserve">
+        <value>音效音量</value>
+        <comment>Sfx Volume</comment>
+    </data>
+    <data name="SettingsAudioUiVolume" xml:space="preserve">
+        <value>界面音量</value>
+        <comment>UI Volume</comment>
+    </data>
+    <data name="SettingsAudioMusicVolume" xml:space="preserve">
+        <value>音乐音量</value>
+        <comment>Music Volume</comment>
+    </data>
+    <data name="SettingsInterfaceGeneral" xml:space="preserve">
+        <value>常规</value>
+        <comment>General</comment>
+    </data>
+    <data name="SettingsInterfaceCelestialNames" xml:space="preserve">
+        <value>天体名称</value>
+        <comment>Celestial Names</comment>
+    </data>
+    <data name="SettingsInterfaceLocationNames" xml:space="preserve">
+        <value>地标名称</value>
+        <comment>Location Names</comment>
+    </data>
+    <data name="SettingsInterfaceAutoHideMenuBar" xml:space="preserve">
+        <value>自动隐藏菜单栏</value>
+        <comment>Auto-Hide Menu Bar</comment>
+    </data>
+    <data name="SettingsInterfaceFrameStatistics" xml:space="preserve">
+        <value>帧统计信息</value>
+        <comment>Frame Statistics</comment>
+    </data>
+    <data name="SettingsInterfaceManualOrbitLineVisibility" xml:space="preserve">
+        <value>手动控制轨道线显示</value>
+        <comment>Manual Orbit Line Visibility</comment>
+    </data>
+    <data name="SettingsInterfaceMapGridToggle" xml:space="preserve">
+        <value>地图网格开关</value>
+        <comment>Map Grid Toggle</comment>
+    </data>
+    <data name="SettingsInterfaceCrewPortraitCameras" xml:space="preserve">
+        <value>乘员头像摄像机</value>
+        <comment>Crew Portrait Cameras</comment>
+    </data>
+    <data name="SettingsInterfaceCameraJumpTime" xml:space="preserve">
+        <value>视角跳转时长</value>
+        <comment>Camera Jump Time</comment>
+    </data>
+    <data name="SettingsInterfaceMouseHoverHighlightColor" xml:space="preserve">
+        <value>鼠标悬停高亮颜色</value>
+        <comment>Mouse Hover Highlight Color</comment>
+    </data>
+    <data name="SettingsInterfaceGaugesRegion" xml:space="preserve">
+        <value>仪表</value>
+        <comment>Gauges</comment>
+    </data>
+    <data name="SettingsInterfaceGaugesSharpness" xml:space="preserve">
+        <value>清晰度</value>
+        <comment>Sharpness</comment>
+    </data>
+    <data name="SettingsInterfaceGaugeScale" xml:space="preserve">
+        <value>HUD 缩放</value>
+        <comment>HUD Scale</comment>
+    </data>
+    <data name="SettingsInterfaceFontRegion" xml:space="preserve">
+        <value>字体</value>
+        <comment>Font</comment>
+    </data>
+    <data name="SettingsInterfaceFont" xml:space="preserve">
+        <value>字体</value>
+        <comment>Font</comment>
+    </data>
+    <data name="SettingsInterfaceScale" xml:space="preserve">
+        <value>界面缩放</value>
+        <comment>Interface Scale</comment>
+    </data>
+    <data name="SettingsInterfaceFontDensity" xml:space="preserve">
+        <value>字体密度</value>
+        <comment>Density</comment>
+    </data>
+    <data name="SettingsInterfaceFontPixelSnap" xml:space="preserve">
+        <value>像素对齐</value>
+        <comment>Pixel Snap</comment>
+    </data>
+    <data name="SettingsInterfaceOrbitLinesRegion" xml:space="preserve">
+        <value>轨道线</value>
+        <comment>Orbit Lines</comment>
+    </data>
+    <data name="SettingsInterfaceOrbitTrackColor" xml:space="preserve">
+        <value>轨道颜色</value>
+        <comment>Track Color</comment>
+    </data>
+    <data name="SettingsInterfaceOrbitPatchColor" xml:space="preserve">
+        <value>分段轨道颜色</value>
+        <comment>Patch Color</comment>
+    </data>
+    <data name="SettingsInterfaceOrbitBurnColor" xml:space="preserve">
+        <value>机动点火颜色</value>
+        <comment>Burn Color</comment>
+    </data>
+    <data name="SettingsInterfaceOrbitBurnPathColor" xml:space="preserve">
+        <value>机动轨道颜色</value>
+        <comment>Burn Path Color</comment>
+    </data>
+    <data name="SettingsInterfaceOrbitInactiveColor" xml:space="preserve">
+        <value>非活动轨道颜色</value>
+        <comment>Inactive Color</comment>
+    </data>
+    <data name="SettingsInterfaceEditorRegion" xml:space="preserve">
+        <value>编辑器</value>
+        <comment>Editor</comment>
+    </data>
+    <data name="SettingsInterfaceEditorHideEdgeOnRotationRings" xml:space="preserve">
+        <value>隐藏侧向旋转环</value>
+        <comment>Hide Edge-On Rotation Rings</comment>
+    </data>
+    <data name="SettingsInterfaceSystemRegion" xml:space="preserve">
+        <value>系统</value>
+        <comment>System</comment>
+    </data>
+    <data name="SettingsInterfaceSystemConfigPopup" xml:space="preserve">
+        <value>启动配置弹窗</value>
+        <comment>Config Popup</comment>
+    </data>
+    <data name="SettingsInterfaceSystemWelcomePopup" xml:space="preserve">
+        <value>欢迎弹窗</value>
+        <comment>Welcome Popup</comment>
+    </data>
+    <data name="SettingsInterfaceSystemCheckForUpdates" xml:space="preserve">
+        <value>检查更新</value>
+        <comment>Check for Updates</comment>
+    </data>
+    <data name="SettingsInterfaceSystemShowChangelogOnUpdated" xml:space="preserve">
+        <value>更新后显示变更日志</value>
+        <comment>Show Changelog on Updated</comment>
+    </data>
+    <data name="SettingsControlsCameraSensitivityRegion" xml:space="preserve">
+        <value>视角灵敏度</value>
+        <comment>Camera Sensitivity</comment>
+    </data>
+    <data name="SettingsControlsMouseLook" xml:space="preserve">
+        <value>鼠标视角</value>
+        <comment>Mouse Look</comment>
+    </data>
+    <data name="SettingsControlsRoll" xml:space="preserve">
+        <value>滚转</value>
+        <comment>Roll</comment>
+    </data>
+    <data name="SettingsControlsEditorFreeCamScroll" xml:space="preserve">
+        <value>编辑器自由视角滚轮移动相机</value>
+        <comment>Editor Free Camera Scroll Moves Camera</comment>
+    </data>
+    <data name="SettingsControlsKeyAssignmentsRegion" xml:space="preserve">
+        <value>按键绑定</value>
+        <comment>Key Assignments</comment>
+    </data>
+    <data name="SettingsSimulationPerformanceRegion" xml:space="preserve">
+        <value>性能</value>
+        <comment>Performance</comment>
+    </data>
+    <data name="SettingsSimulationOrbitSolvers" xml:space="preserve">
+        <value>轨道求解器数量</value>
+        <comment>Orbit Solvers</comment>
+    </data>
+    <data name="SettingsSimulationMinTargetFramerate" xml:space="preserve">
+        <value>最低目标帧率</value>
+        <comment>Minimum Target Framerate</comment>
+    </data>
+    <data name="SettingsSimulationMaxFlightComputerRate" xml:space="preserve">
+        <value>飞行计算机最大频率</value>
+        <comment>Maximum Flight Computer Rate</comment>
+    </data>
+    <data name="SettingsSimulationGroundClutterRegion" xml:space="preserve">
+        <value>地表植被与碎石</value>
+        <comment>Ground Clutter</comment>
+    </data>
+    <data name="SettingsSimulationGroundClutterCollisions" xml:space="preserve">
+        <value>【实验性】启用碰撞</value>
+        <comment>[Experimental] Enable Collisions</comment>
+    </data>
+    <data name="SettingsConsoleOnBoot" xml:space="preserve">
+        <value>启动时执行（OnBoot）</value>
+        <comment>OnBoot</comment>
+    </data>
+    <data name="SettingsConsoleOnLoad" xml:space="preserve">
+        <value>加载后执行（OnLoad）</value>
+        <comment>OnLoad</comment>
+    </data>
+    <data name="FlightComputerTooltipNoControl" xml:space="preserve">
+        <value>没有航天器控制模块。</value>
+        <comment>No vehicle control module.</comment>
+    </data>
+    <data name="FlightComputerTooltipCrewIncapacitated" xml:space="preserve">
+        <value>指令舱内的所有小猫乘员均已失去行动能力。</value>
+        <comment>Every kitten in the command pod is incapacitated.</comment>
+    </data>
+    <data name="FlightComputerTooltipProbeCoreFailed" xml:space="preserve">
+        <value>探测器核心因辐射而失效。</value>
+        <comment>The probe core has failed from radiation.</comment>
+    </data>
+    <data name="FlightComputerTooltipProbeCoreStormStandby" xml:space="preserve">
+        <value>探测器核心正在待机，直至辐射风暴过去。</value>
+        <comment>The probe core is standing by until the radiation storm passes.</comment>
+    </data>
+    <data name="FlightComputerTooltipProbeCoreRebooting" xml:space="preserve">
+        <value>探测器核心在辐射故障后正在重启。</value>
+        <comment>The probe core is rebooting after a radiation upset.</comment>
+    </data>
+    <data name="FlightComputerTooltipNoCrew" xml:space="preserve">
+        <value>指令舱内没有小猫乘员驾驶。</value>
+        <comment>The command pod has no kitten to fly it.</comment>
+    </data>
+    <data name="FlightComputerTooltipProbeCoreUnpowered" xml:space="preserve">
+        <value>探测器核心电力耗尽。</value>
+        <comment>The probe core is out of power.</comment>
+    </data>
+    <data name="FlightComputerTooltipProbeCoreOff" xml:space="preserve">
+        <value>探测器核心已关闭。</value>
+        <comment>The probe core is switched off.</comment>
+    </data>
 </root>

@@ -2,6 +2,12 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.2.0-linux.1 - 2026-11-30
+
+- 扩展翻译范围至 `KSA.dll` 内置全部 **389 条** `KSA.LStrings`（原 `en-US.resx` 仅导出 144 条，补全其余 245 条隐藏条目）：完整覆盖 **Settings（设置）窗口全部选项卡**、**航天器编辑器部件设置与撤销历史**、额外状态提示（`Alert*`）与飞行计算机提示（`FlightComputerTooltip*`）。
+- 为加载器新增持久化日志文件 `~/Documents/My Games/Kitten Space Agency/logs/KSA-ZhHans.log`，方便在 Ahwoo 启动器下排查字体和语言加载状态。
+- 更新 `tools/validate-resx.py` 以支持对照 `KSA.dll` 校验全部 389 条 `LStrings`，并同步重新生成覆盖全部译文字符的 `NotoSansSC-Regular.ttf`。
+
 ## 0.1.0-linux.2 - 2026-11-30
 
 - 修复注入线程在 `KSA.Program..ctor` 之前访问 `KSA.Program` 导致 `KSA.Program.MainThreadId` 被设为后台线程 ID、游戏启动卡死在主线程无界面（100% CPU）的问题。

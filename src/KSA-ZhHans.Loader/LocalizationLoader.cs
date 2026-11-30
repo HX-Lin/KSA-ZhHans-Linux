@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -35,6 +36,9 @@ public sealed class LocalizationLoader
     private const int BootWaitTimeoutMs = 120_000;
     private const int FontRebuildWaitTimeoutMs = 15_000;
 
+    private static readonly object LogLock = new();
+    private static string? _logFilePath;
+
     private readonly Dictionary<LStringId, string> _translations = new();
     private LocalizedStrings.GetLocalizedStringDelegate? _previousProvider;
     private LocalizedStrings.GetLocalizedStringDelegate? _provider;
@@ -49,12 +53,15 @@ public sealed class LocalizationLoader
             modId = "KSA-ZhHans";
         }
 
+        InitLogFile(modDir);
+        Log($"Session started. ModDir='{modDir}', ModId='{modId}', ExpectedMainThreadId={expectedMainThreadId}");
+
         // CRITICAL: Do NOT touch KSA.Program on this background thread before KSA.Program..ctor
         // runs FontManager.Initialize() on the real main thread. Touching KSA.Program first would
         // execute KSA.Program..cctor on this thread and set MainThreadId to the wrong thread.
         if (!WaitForFontManagerInitialized())
         {
-            Console.Error.WriteLine("[KSA-ZhHans] Timed out waiting for KSA font manager initialization.");
+            Log("Timed out waiting for KSA font manager initialization.", isError: true);
             return;
         }
 
@@ -63,14 +70,18 @@ public sealed class LocalizationLoader
             VerifyMainThreadId(expectedMainThreadId);
         }
 
-        if (!WaitAndCheckModEnabled(modId))
+        bool enabled = WaitAndCheckModEnabled(modId);
+        Log($"Manifest enabled check for '{modId}': {enabled}");
+        if (!enabled)
         {
-            Console.WriteLine($"[KSA-ZhHans] Mod '{modId}' is disabled in manifest.toml; skipping.");
+            Log($"Mod '{modId}' is disabled in manifest.toml; skipping.");
             return;
         }
 
         EnableLocalization(modDir);
         WaitForKsaLoaded();
+        Log("KSA.Program.IsLoaded became true.");
+
         PrepareChineseFont(modDir);
         VerifyFontRebuild();
     }
@@ -92,6 +103,61 @@ public sealed class LocalizationLoader
         _translations.Clear();
         _provider = null;
         _previousProvider = null;
+    }
+
+    private static void InitLogFile(string modDir)
+    {
+        try
+        {
+            string logPath = Path.GetFullPath(Path.Combine(modDir, "..", "..", "logs", "KSA-ZhHans.log"));
+            string? logDir = Path.GetDirectoryName(logPath);
+            if (!string.IsNullOrWhiteSpace(logDir))
+            {
+                Directory.CreateDirectory(logDir);
+            }
+
+            lock (LogLock)
+            {
+                _logFilePath = logPath;
+                File.WriteAllText(
+                    logPath,
+                    $"=== KSA-ZhHans Loader Log ({DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}) ==={Environment.NewLine}");
+            }
+        }
+        catch
+        {
+            // Logging must never prevent mod loading.
+        }
+    }
+
+    private static void Log(string message, bool isError = false)
+    {
+        string line = $"[KSA-ZhHans] {message}";
+        if (isError)
+        {
+            Console.Error.WriteLine(line);
+        }
+        else
+        {
+            Console.WriteLine(line);
+        }
+
+        try
+        {
+            lock (LogLock)
+            {
+                if (!string.IsNullOrWhiteSpace(_logFilePath))
+                {
+                    string timestamp = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
+                    string level = isError ? "ERR" : "INF";
+                    File.AppendAllText(_logFilePath, $"{timestamp} [{level}] {message}{Environment.NewLine}");
+                }
+            }
+        }
+        catch
+        {
+            // Ignore file I/O errors during logging.
+        }
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
@@ -117,10 +183,16 @@ public sealed class LocalizationLoader
     private static void VerifyMainThreadId(int expectedMainThreadId)
     {
         FieldInfo? mainThreadField = typeof(KsaProgram).GetField("MainThreadId", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
-        if (mainThreadField?.GetValue(null) is int actualMainThreadId && actualMainThreadId != expectedMainThreadId)
+        if (mainThreadField?.GetValue(null) is int actualMainThreadId)
         {
-            Console.Error.WriteLine(
-                $"[KSA-ZhHans] Warning: KSA.Program.MainThreadId is {actualMainThreadId}, expected {expectedMainThreadId}.");
+            if (actualMainThreadId != expectedMainThreadId)
+            {
+                Log($"Warning: KSA.Program.MainThreadId is {actualMainThreadId}, expected {expectedMainThreadId}.", isError: true);
+            }
+            else
+            {
+                Log($"Verified KSA.Program.MainThreadId={actualMainThreadId}.");
+            }
         }
     }
 
@@ -172,11 +244,11 @@ public sealed class LocalizationLoader
                 _processExitHooked = true;
             }
 
-            Console.WriteLine($"[KSA-ZhHans] Loaded {_translations.Count} Simplified Chinese strings.");
+            Log($"Loaded {_translations.Count} Simplified Chinese strings and installed LStrings provider.");
         }
         catch (Exception exception)
         {
-            Console.Error.WriteLine($"[KSA-ZhHans] Failed to enable localization: {exception}");
+            Log($"Failed to enable localization: {exception}", isError: true);
         }
     }
 
@@ -209,22 +281,28 @@ public sealed class LocalizationLoader
             string[] fontFiles = (string[]?)fontFilesField.GetValue(null)
                 ?? throw new InvalidOperationException("KSA's font manager has not been initialized.");
 
+            int beforeCount = fontFiles.Length;
             if (!fontFiles.Any(path => string.Equals(
                 Path.GetFileNameWithoutExtension(path),
                 ChineseFontName,
                 StringComparison.OrdinalIgnoreCase)))
             {
-                fontFilesField.SetValue(null, fontFiles.Append(fontPath).ToArray());
+                fontFiles = fontFiles.Append(fontPath).ToArray();
+                fontFilesField.SetValue(null, fontFiles);
             }
+            Log($"FontManager._fontFiles count: {beforeCount} -> {fontFiles.Length}.");
 
-            if (!IsFontListedInCombo(ChineseFontName))
+            bool listedInCombo = IsFontListedInCombo(ChineseFontName);
+            Log($"FontManager.FontFiles contains '{ChineseFontName}': {listedInCombo}.");
+            if (!listedInCombo)
             {
                 KsaFontManager.RegisterFont(fontPath);
+                Log($"Called FontManager.RegisterFont('{fontPath}').");
             }
 
             KsaGameSettings.Current.Interface.FontName = ChineseFontName;
             KsaProgram.ScheduleFontRebuild();
-            Console.WriteLine("[KSA-ZhHans] Registered font path and scheduled a safe font rebuild.");
+            Log($"Set FontName='{ChineseFontName}' and scheduled font rebuild.");
         }
         catch (Exception exception)
         {
@@ -279,18 +357,38 @@ public sealed class LocalizationLoader
             // Allow one extra frame window for ImGui atlas upload after flag clears.
             Thread.Sleep(150);
 
+            Log($"FontManager.Fonts keys: [{string.Join(", ", GetLoadedFontKeys())}]");
             if (!IsFontLoaded(ChineseFontName))
             {
                 UseFallbackFont("KSA returned an empty pointer for the Chinese font.");
                 return;
             }
 
-            Console.WriteLine($"[KSA-ZhHans] Activated font '{ChineseFontName}'.");
+            Log($"Activated font '{ChineseFontName}'.");
         }
         catch (Exception exception)
         {
             UseFallbackFont($"Chinese font verification failed: {exception}");
         }
+    }
+
+    private static IEnumerable<string> GetLoadedFontKeys()
+    {
+        FieldInfo? fontsField = typeof(KsaFontManager).GetField("Fonts", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        if (fontsField?.GetValue(null) is not IDictionary fonts)
+        {
+            return Array.Empty<string>();
+        }
+
+        var keys = new List<string>();
+        foreach (object? key in fonts.Keys)
+        {
+            if (key is not null)
+            {
+                keys.Add(key.ToString() ?? string.Empty);
+            }
+        }
+        return keys;
     }
 
     private static bool IsFontLoaded(string fontName)
@@ -321,10 +419,10 @@ public sealed class LocalizationLoader
         }
         catch (Exception fallbackException)
         {
-            Console.Error.WriteLine($"[KSA-ZhHans] Failed to restore the fallback font: {fallbackException}");
+            Log($"Failed to restore the fallback font: {fallbackException}", isError: true);
         }
 
-        Console.Error.WriteLine($"[KSA-ZhHans] {reason} Falling back to '{FallbackFontName}'.");
+        Log($"{reason} Falling back to '{FallbackFontName}'.", isError: true);
     }
 
     private static string GetModDirectory()

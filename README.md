@@ -5,23 +5,24 @@
 本项目借鉴并致敬了面向 Windows 平台的 [GaiusCassiusLonginus/KSA-ZhHans](https://github.com/GaiusCassiusLonginus/KSA-ZhHans)（MIT License），并针对原生 Linux 版 KSA 与最新游戏本地化语言表做了完整适配与重写：
 
 > [!IMPORTANT]
-> 这不是全界面汉化。KSA `v2026.11.25.5949` 的官方语言表（`Content/Core/Languages/en-US.resx`）目前共包含 **144 条**可本地化文本（另加 `Font`、`Language` 元数据共 146 项）。本项目已翻译全部 144 条官方文本；其余尚未接入 KSA 官方语言表的硬编码界面文字仍为英文。
+> 这不是全界面汉化。KSA `v2026.11.25.5949` 仅将部分界面接入了本地化系统（`en-US.resx` 中导出 **144 条**，`KSA.dll` 的 `KSA.LStrings` 中实际定义 **389 条**）。本项目已翻译全部 **389 条**可本地化文本；未接入 `LStrings` 的硬编码界面文字（如顶部菜单栏、欢迎弹窗等）仍为英文。
 
 ## 兼容性
 
 | 项目 | 版本 / 说明 |
 | --- | --- |
 | KSA | `v2026.11.25.5949`（Linux x86_64 原生版） |
-| 注入方式 | `.NET 10 DOTNET_STARTUP_HOOKS`（无需 Windows 版 StarMap） |
+| 注入方式 | `.NET 10 DOTNET_STARTUP_HOOKS` / `KSA.runtimeconfig.json`（无需 Windows 版 StarMap） |
 | 目标框架 | `.NET 10.0` |
-| Mod 版本 | `0.1.0-linux.2` |
+| Mod 版本 | `0.2.0-linux.1` |
 
 ## 特性与 Linux 适配说明
 
-1. **零 StarMap、零修改游戏文件**：
-   `StarMap` 目前仅提供 Windows 发行版（`StarMap.exe`）。由于 Linux 版 KSA 基于 .NET 10 运行且未禁用 Startup Hooks，本项目直接通过 `DOTNET_STARTUP_HOOKS` 加载 `KSA-ZhHans.Loader.dll`，不修改 `KSA.dll`、游戏原始资源或存档。
-2. **完整翻译 144 条官方语言表文本**：
-   覆盖提示（`Alert*`）、飞行计算机提示（`FlightComputerTooltip*`）、生命保障与任务规划（`LifeSupportTooltip*`、`TransferPlanner*`）、乘员时钟（`CrewClock*`）、发射检查（`LaunchMenu*`、`LaunchCheck*`）、存档提示（`SaveTooltip*`）与设置项（`SettingsSimulation*`）等全部官方条目。
+1. **零 StarMap、零修改游戏二进制文件**：
+   `StarMap` 目前仅提供 Windows 发行版（`StarMap.exe`）。由于 Linux 版 KSA 基于 .NET 10 运行且支持 Startup Hooks，本项目直接加载 `KSA-ZhHans.Loader.dll`，不修改 `KSA.dll`、游戏原始资源或存档。
+2. **完整翻译 389 条 `KSA.LStrings` 文本**：
+   - 包含官方 `en-US.resx` 已导出的 144 条，以及 `KSA.dll` 中未导出到 `en-US.resx` 的另外 245 条文本。
+   - 已覆盖 **Settings（设置）窗口全部选项卡**、**航天器编辑器部件设置与撤销历史**、各类状态提示（`Alert*`）、飞行计算机提示（`FlightComputerTooltip*`）、生命保障与任务规划（`LifeSupportTooltip*`、`TransferPlanner*`）、乘员时钟（`CrewClock*`）、发射检查（`LaunchMenu*`、`LaunchCheck*`）与存档提示（`SaveTooltip*`）。
 3. **自动激活语言提供器与字体修复**：
    - 自动读取 `Languages/zh-CN.resx` 并安装 `Brutal.Localization.LStrings` 文本提供器（未命中键会回退到原有提供器）。
    - 自动将 Mod 目录下的 `NotoSansSC-Regular.ttf` 补入 `FontManager._fontFiles` 与 `FontFiles`，切换字体并触发 `Program.ScheduleFontRebuild()`。
@@ -101,7 +102,7 @@ cd ~/Documents/My\ Games/Kitten\ Space\ Agency/mods/KSA-ZhHans
 DOTNET_STARTUP_HOOKS="$HOME/Documents/My Games/Kitten Space Agency/mods/KSA-ZhHans/KSA-ZhHans.Loader.dll" %command%
 ```
 
-启动后在控制台看到 `[KSA-ZhHans] Loaded 144 Simplified Chinese strings.` 与 `[KSA-ZhHans] Activated font 'NotoSansSC-Regular'.`，且按空格暂停时显示“模拟已暂停”，即表示汉化生效。
+启动后可在 `~/Documents/My Games/Kitten Space Agency/logs/KSA-ZhHans.log` 查看加载日志；看到 `Loaded 389 Simplified Chinese strings` 与 `Activated font 'NotoSansSC-Regular'.`，且打开 **Settings（设置）** 窗口、航天器编辑器或按空格暂停（显示“模拟已暂停”）时，即表示汉化生效。
 
 ## 卸载
 
