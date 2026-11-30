@@ -2,6 +2,11 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.2.0-linux.2 - 2026-11-30
+
+- 修复 `IsFontListedInCombo` 未调用 `KSA.ComboString.GetName()`/`GetKey()` 导致重复调用 `FontManager.RegisterFont` 的问题。
+- 新增 `WaitForLiveFrames(5)`：等待主渲染循环实际推进至 `FrameNumber >= 5`（离开 `"Loading Complete"` 过渡界面）后再设置字体并触发 `ScheduleFontRebuild()`，并在 `logs/KSA-ZhHans.log` 中记录帧号与重建状态。
+
 ## 0.2.0-linux.1 - 2026-11-30
 
 - 扩展翻译范围至 `KSA.dll` 内置全部 **389 条** `KSA.LStrings`（原 `en-US.resx` 仅导出 144 条，补全其余 245 条隐藏条目）：完整覆盖 **Settings（设置）窗口全部选项卡**、**航天器编辑器部件设置与撤销历史**、额外状态提示（`Alert*`）与飞行计算机提示（`FlightComputerTooltip*`）。

@@ -80,8 +80,9 @@ public sealed class LocalizationLoader
 
         EnableLocalization(modDir);
         WaitForKsaLoaded();
-        Log("KSA.Program.IsLoaded became true.");
+        Log($"KSA.Program.IsLoaded became true (FrameNumber={GetFrameNumber()}).");
 
+        WaitForLiveFrames(5);
         PrepareChineseFont(modDir);
         VerifyFontRebuild();
     }
@@ -256,12 +257,52 @@ public sealed class LocalizationLoader
     private static bool IsKsaLoaded() => KsaProgram.IsLoaded;
 
     [MethodImpl(MethodImplOptions.NoInlining)]
+    private static long GetFrameNumber()
+    {
+        try
+        {
+            FieldInfo? frameField = typeof(KsaProgram).GetField("FrameNumber", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            object? value = frameField?.GetValue(null);
+            return value is null ? -1 : Convert.ToInt64(value, CultureInfo.InvariantCulture);
+        }
+        catch
+        {
+            return -1;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static void WaitForKsaLoaded()
     {
         // Background thread: wait indefinitely while the user is in the start system selection dialog.
         while (!IsKsaLoaded())
         {
             Thread.Sleep(LoadedWaitIntervalMs);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void WaitForLiveFrames(long targetFrames)
+    {
+        int elapsed = 0;
+        bool loggedStall = false;
+        while (true)
+        {
+            long frame = GetFrameNumber();
+            if (frame >= targetFrames)
+            {
+                Log($"Render loop active (FrameNumber={frame}).");
+                return;
+            }
+
+            if (!loggedStall && elapsed >= 5_000)
+            {
+                Log($"Still waiting for live render frames (FrameNumber={frame} after {elapsed} ms)...");
+                loggedStall = true;
+            }
+
+            Thread.Sleep(LoadedWaitIntervalMs);
+            elapsed += LoadedWaitIntervalMs;
         }
     }
 
@@ -300,9 +341,10 @@ public sealed class LocalizationLoader
                 Log($"Called FontManager.RegisterFont('{fontPath}').");
             }
 
+            long beforeFrame = GetFrameNumber();
             KsaGameSettings.Current.Interface.FontName = ChineseFontName;
             KsaProgram.ScheduleFontRebuild();
-            Log($"Set FontName='{ChineseFontName}' and scheduled font rebuild.");
+            Log($"Set FontName='{ChineseFontName}' and scheduled font rebuild at FrameNumber={beforeFrame}.");
         }
         catch (Exception exception)
         {
@@ -325,8 +367,14 @@ public sealed class LocalizationLoader
                 continue;
             }
 
-            string? value = item.ToString();
-            if (string.Equals(value, fontName, StringComparison.OrdinalIgnoreCase))
+            Type itemType = item.GetType();
+            string? nameValue = itemType.GetMethod("GetName", BindingFlags.Public | BindingFlags.Instance)?.Invoke(item, null)?.ToString();
+            string? keyValue = itemType.GetMethod("GetKey", BindingFlags.Public | BindingFlags.Instance)?.Invoke(item, null)?.ToString();
+            string? fallbackValue = item.ToString();
+
+            if (string.Equals(nameValue, fontName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(keyValue, fontName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(fallbackValue, fontName, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
@@ -342,9 +390,10 @@ public sealed class LocalizationLoader
         {
             FieldInfo? rebuildField = typeof(KsaProgram).GetField("_rebuildFontNeeded", BindingFlags.NonPublic | BindingFlags.Static);
             int elapsed = 0;
+            bool rebuildPending = true;
             while (elapsed < FontRebuildWaitTimeoutMs)
             {
-                bool rebuildPending = rebuildField?.GetValue(null) is bool flag && flag;
+                rebuildPending = rebuildField?.GetValue(null) is bool flag && flag;
                 if (!rebuildPending)
                 {
                     break;
@@ -357,6 +406,8 @@ public sealed class LocalizationLoader
             // Allow one extra frame window for ImGui atlas upload after flag clears.
             Thread.Sleep(150);
 
+            rebuildPending = rebuildField?.GetValue(null) is bool pendingFlag && pendingFlag;
+            Log($"Font rebuild status: rebuildPending={rebuildPending}, FrameNumber={GetFrameNumber()}, elapsed={elapsed} ms");
             Log($"FontManager.Fonts keys: [{string.Join(", ", GetLoadedFontKeys())}]");
             if (!IsFontLoaded(ChineseFontName))
             {
