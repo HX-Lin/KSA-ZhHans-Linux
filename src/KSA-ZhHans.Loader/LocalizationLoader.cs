@@ -5,6 +5,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using Brutal.Localization;
 using Brutal.Localization.ResX;
@@ -18,10 +19,10 @@ namespace KSAZhHans.Loader;
 
 internal static class KsaZhHansEntry
 {
-    public static void Run()
+    public static void Run(int expectedMainThreadId)
     {
         var loader = new LocalizationLoader();
-        loader.Start();
+        loader.Start(expectedMainThreadId);
     }
 }
 
@@ -30,6 +31,7 @@ public sealed class LocalizationLoader
     private const string ChineseFontName = "NotoSansSC-Regular";
     private const string FallbackFontName = "JetBrainsMono-Regular";
     private const int PollIntervalMs = 50;
+    private const int LoadedWaitIntervalMs = 100;
     private const int BootWaitTimeoutMs = 120_000;
     private const int FontRebuildWaitTimeoutMs = 15_000;
 
@@ -38,13 +40,27 @@ public sealed class LocalizationLoader
     private LocalizedStrings.GetLocalizedStringDelegate? _provider;
     private bool _processExitHooked;
 
-    public void Start()
+    public void Start(int expectedMainThreadId = 0)
     {
         string modDir = GetModDirectory();
         string modId = Path.GetFileName(modDir);
         if (string.IsNullOrWhiteSpace(modId))
         {
             modId = "KSA-ZhHans";
+        }
+
+        // CRITICAL: Do NOT touch KSA.Program on this background thread before KSA.Program..ctor
+        // runs FontManager.Initialize() on the real main thread. Touching KSA.Program first would
+        // execute KSA.Program..cctor on this thread and set MainThreadId to the wrong thread.
+        if (!WaitForFontManagerInitialized())
+        {
+            Console.Error.WriteLine("[KSA-ZhHans] Timed out waiting for KSA font manager initialization.");
+            return;
+        }
+
+        if (expectedMainThreadId > 0)
+        {
+            VerifyMainThreadId(expectedMainThreadId);
         }
 
         if (!WaitAndCheckModEnabled(modId))
@@ -54,13 +70,7 @@ public sealed class LocalizationLoader
         }
 
         EnableLocalization(modDir);
-
-        if (!WaitForKsaBootAndFontFiles())
-        {
-            Console.Error.WriteLine("[KSA-ZhHans] Timed out waiting for KSA boot / font manager initialization.");
-            return;
-        }
-
+        WaitForKsaLoaded();
         PrepareChineseFont(modDir);
         VerifyFontRebuild();
     }
@@ -84,13 +94,46 @@ public sealed class LocalizationLoader
         _previousProvider = null;
     }
 
-    private static bool WaitAndCheckModEnabled(string modId)
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool WaitForFontManagerInitialized()
     {
+        FieldInfo? fontFilesField = typeof(KsaFontManager).GetField("_fontFiles", BindingFlags.NonPublic | BindingFlags.Static);
         int elapsed = 0;
         while (elapsed < BootWaitTimeoutMs)
         {
+            if (fontFilesField?.GetValue(null) is string[])
+            {
+                return true;
+            }
+
+            Thread.Sleep(PollIntervalMs);
+            elapsed += PollIntervalMs;
+        }
+
+        return false;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void VerifyMainThreadId(int expectedMainThreadId)
+    {
+        FieldInfo? mainThreadField = typeof(KsaProgram).GetField("MainThreadId", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        if (mainThreadField?.GetValue(null) is int actualMainThreadId && actualMainThreadId != expectedMainThreadId)
+        {
+            Console.Error.WriteLine(
+                $"[KSA-ZhHans] Warning: KSA.Program.MainThreadId is {actualMainThreadId}, expected {expectedMainThreadId}.");
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool WaitAndCheckModEnabled(string modId)
+    {
+        FieldInfo? manifestPreparedField = typeof(KsaModLibrary).GetField("_manifestPrepared", BindingFlags.NonPublic | BindingFlags.Static);
+        int elapsed = 0;
+        while (elapsed < BootWaitTimeoutMs)
+        {
+            bool manifestPrepared = manifestPreparedField?.GetValue(null) is bool flag && flag;
             IReadOnlyList<KsaModEntry>? mods = KsaModLibrary.Manifest?.Mods;
-            if (mods is not null && mods.Count > 0)
+            if ((manifestPrepared || IsKsaLoaded()) && mods is not null)
             {
                 foreach (KsaModEntry entry in mods)
                 {
@@ -100,16 +143,8 @@ public sealed class LocalizationLoader
                     }
                 }
 
-                // If KSA has finished loading and manifest has entries without this mod, keep enabled
-                // when explicitly launched via DOTNET_STARTUP_HOOKS.
-                if (KsaProgram.IsLoaded)
-                {
-                    return true;
-                }
-            }
-
-            if (KsaProgram.IsLoaded)
-            {
+                // If manifest is prepared and does not list this mod explicitly, keep enabled
+                // when launched via STARTUP_HOOKS.
                 return true;
             }
 
@@ -145,25 +180,21 @@ public sealed class LocalizationLoader
         }
     }
 
-    private static bool WaitForKsaBootAndFontFiles()
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool IsKsaLoaded() => KsaProgram.IsLoaded;
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void WaitForKsaLoaded()
     {
-        FieldInfo? fontFilesField = typeof(KsaFontManager).GetField("_fontFiles", BindingFlags.NonPublic | BindingFlags.Static);
-        int elapsed = 0;
-        while (elapsed < BootWaitTimeoutMs)
+        // Background thread: wait indefinitely while the user is in the start system selection dialog.
+        while (!IsKsaLoaded())
         {
-            if (KsaProgram.IsLoaded && fontFilesField?.GetValue(null) is string[])
-            {
-                return true;
-            }
-
-            Thread.Sleep(PollIntervalMs);
-            elapsed += PollIntervalMs;
+            Thread.Sleep(LoadedWaitIntervalMs);
         }
-
-        return false;
     }
 
-    private void PrepareChineseFont(string modDir)
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void PrepareChineseFont(string modDir)
     {
         try
         {
@@ -226,7 +257,8 @@ public sealed class LocalizationLoader
         return false;
     }
 
-    private void VerifyFontRebuild()
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void VerifyFontRebuild()
     {
         try
         {
@@ -279,6 +311,7 @@ public sealed class LocalizationLoader
         return !(bool)isNullMethod.Invoke(font, null)!;
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static void UseFallbackFont(string reason)
     {
         try

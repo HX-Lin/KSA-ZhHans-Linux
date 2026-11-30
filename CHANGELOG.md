@@ -2,6 +2,12 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.1.0-linux.2 - 2026-11-30
+
+- 修复注入线程在 `KSA.Program..ctor` 之前访问 `KSA.Program` 导致 `KSA.Program.MainThreadId` 被设为后台线程 ID、游戏启动卡死在主线程无界面（100% CPU）的问题。
+- 改由 `StartupHook.Initialize()` 记录真实主线程 ID，后台线程先等待 `FontManager._fontFiles` 与 `ModLibrary._manifestPrepared` 初始化完成再访问 `KSA.Program`。
+- 移除进入主界面的 120 秒等待上限，停留在星系选择弹窗超过 2 分钟仍可正常激活中文字体。
+
 ## 0.1.0-linux.1 - 2026-11-30
 
 - 面向 Linux 原生版 `KSA v2026.11.25.5949` 发布首个简体中文汉化 Mod。

@@ -14,7 +14,7 @@
 | KSA | `v2026.11.25.5949`（Linux x86_64 原生版） |
 | 注入方式 | `.NET 10 DOTNET_STARTUP_HOOKS`（无需 Windows 版 StarMap） |
 | 目标框架 | `.NET 10.0` |
-| Mod 版本 | `0.1.0-linux.1` |
+| Mod 版本 | `0.1.0-linux.2` |
 
 ## 特性与 Linux 适配说明
 
