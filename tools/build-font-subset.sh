@@ -66,10 +66,11 @@ static_font.save(out_path)
 print(f"Saved static font: {out_path}")
 PYEOF
 
-echo "Collecting Unicode code points from Languages/*.resx..."
+echo "Collecting Unicode code points from Languages/*.resx and Languages/*.json..."
 UNICODES_FILE="${FONT_SOURCE_DIR}/unicodes.txt"
 python3 - "${PROJECT_ROOT}/Languages" "${UNICODES_FILE}" <<'PYEOF'
 import glob
+import json
 import os
 import sys
 import xml.etree.ElementTree as ET
@@ -104,11 +105,25 @@ for resx in resx_files:
         for ch in val:
             codepoints.add(ord(ch))
 
+json_files = sorted(glob.glob(os.path.join(lang_dir, "ui-*.json")))
+for jf in json_files:
+    with open(jf, encoding="utf-8") as f:
+        payload = json.load(f)
+    for val in payload.get("exact", {}).values():
+        if isinstance(val, str):
+            for ch in val:
+                codepoints.add(ord(ch))
+    for section in ("prefixes", "suffixes"):
+        for pair in payload.get(section, []):
+            if isinstance(pair, list) and len(pair) >= 2 and isinstance(pair[1], str):
+                for ch in pair[1]:
+                    codepoints.add(ord(ch))
+
 spec = ",".join(f"U+{cp:04X}" for cp in sorted(codepoints))
 with open(out_file, "w", encoding="utf-8") as f:
     f.write(spec)
 
-print(f"Collected {len(codepoints)} unique code points from {len(resx_files)} RESX file(s).")
+print(f"Collected {len(codepoints)} unique code points from {len(resx_files)} RESX and {len(json_files)} UI JSON file(s).")
 PYEOF
 
 rm -f "${TMP_FONT}"

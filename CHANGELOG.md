@@ -2,6 +2,19 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.3.0-linux.1 - 2026-11-30
+
+- **新增基于 `Lib.Harmony 2.4.3` 的全界面汉化（`Languages/ui-zh-CN.json`）**：
+  - 通过 Harmony IL Transpiler 拦截 `Brutal.ImGuiApi.ImGui`、`ImDrawListExtensions.AddText`、`ImFontExtensions` 与 `KSA.StringTokenParser.Parse`，覆盖游戏内未接入 `KSA.LStrings` 的硬编码界面文本。
+  - 新增汉化区域包括：初始星系/显存启动配置弹窗（`CONFIGURATION`、`Start KSA`、`Always Show`）、欢迎弹窗长文本（保留 `<Action:.../>` 键位提示）、暂停菜单（`PAUSED`、`RESUME`、`SETTINGS`、`QUIT` 等）、设置弹窗页脚与工具提示、星图控制、轨道转移规划器、飞行器编辑器、生命维持与小猫花名册、存档/布局窗口、太空天气与对接面板。
+  - 控件文本自动保留 ImGui 原始 ID 后缀（`###OriginalId` / `##id`），确保窗口布局保存与按键状态完全不受影响。
+- **实现首帧（Frame-0）中文字体激活**：
+  - `StartupHook` 改为在主线程同步挂载 Harmony 钩子并由 `KSA.FontManager.RegenerateFonts()` 前置钩子注入 `NotoSansSC-Regular.ttf`，在星系选择 / 启动配置 / 欢迎弹窗第一帧即显示完整汉字且保持 `MainThreadId=1`。
+- **补全 `LStrings` 钩子与构建工具**：
+  - 挂载 `KSA.Languages.OnApplicationStart` 与 `KSA.ModLibrary.PrepareAll` 后置钩子，持续保持 389 条 `zh-CN.resx` 本地化提供器激活。
+  - 更新 `tools/build-font-subset.sh` 与 `tools/validate-resx.py`，将 `Languages/ui-zh-CN.json` 纳入字体子集裁剪与 100% 字形覆盖校验（避免使用 `NotoSansSC` 缺失的 `U+2082` `₂`）。
+  - 发布运行时归档与 `tools/install.sh` 现同步包含 `0Harmony.dll`（MIT License）与 `Languages/ui-zh-CN.json`。
+
 ## 0.2.0-linux.2 - 2026-11-30
 
 - 修复 `IsFontListedInCombo` 未调用 `KSA.ComboString.GetName()`/`GetKey()` 导致重复调用 `FontManager.RegisterFont` 的问题。

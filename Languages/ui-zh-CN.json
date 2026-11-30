@@ -1,0 +1,778 @@
+{
+  "exact": {
+    "CONFIGURATION": "启动配置",
+    "Start KSA": "启动 KSA",
+    "Always Show": "总是显示",
+    "Always Check": "总是检查",
+    "no system can be listed: every system failed to load, see the content errors": "无法列出任何星系：所有星系均加载失败，请查看内容错误",
+    "no system can be started: every system failed to load, see the content errors above": "无法启动任何星系：所有星系均加载失败，请查看上方内容错误",
+    "Some systems may require more Video Memory (VRAM) than others due to texture size for color and heightmap data, and may not be available or crash the game if you do not have enough VRAM available.": "不同星系因颜色与高度图纹理尺寸差异，对显存（VRAM）的占用不同；若显存不足，部分星系可能无法使用或导致游戏崩溃。",
+    "Select Modpack": "选择模组包",
+    "Confirm Mods": "确认模组",
+    "MOD FOUND": "发现新模组",
+    "Enable": "启用",
+    "Loading": "正在加载",
+    "Loading Complete": "加载完成",
+    "Compiling Shaders": "正在编译着色器",
+    "This can take 10+ minutes on 5000/6000 series AMD GPUs on Windows.": "在 Windows 的 AMD 5000/6000 系列显卡上此过程可能需要 10 分钟以上。",
+    "WELCOME": "欢迎",
+    "Welcome to the KSA pre-alpha.<Separator/>The game currently has you controlling a craft named 'Rocket'. Press <Action:VesselNext />, <Action:VesselPrevious/> to swap between several available craft.<NewLine/>You can press <Action:CameraReferenceFrame/> to switch between the camera modes, or hold right click to pan the camera around. Most UI elements can be repositioned, resized and hidden, by clicking and dragging.<NewLine/>KSA uses fairly traditional craft controls, which can be viewed in the 'Controls' section of the settings menus by pressing <Action:OpenGameSettings/>.<NewLine/>Press <Action:ToggleMap/> to toggle between craft view, and map view. The map view can be useful for planning burns for encounters and exploring the solar system, but controls slightly change while in this mode. You can also use this to prepare burns by left clicking on a point in the orbit.<NewLine/>In the menu bar, you can use 'Universe' -> 'Goto' and you can instantly move to other celestial objects as well as using 'View' -> 'Orbit Lines' to enable or disable orbit lines for the many available celestials. Many other in progress features can be accessed by exploring the menu bar.<NewLine/>Time compression can be increased using <Action:SimSpeedIncrease/> and decreased with <Action:SimSpeedDecrease/>. Ground Tracking can be toggled with <Action:ToggleGroundTracking/> and transfer planning with <Action:ToggleTransferPlan/>.<Separator/>": "欢迎来到 KSA（Kitten Space Agency）抢先测试版。<Separator/>当前你正在操控名为“Rocket”的飞行器。<NewLine/>按 <Action:VesselNext />、<Action:VesselPrevious/> 可在多个可用飞行器之间切换。<NewLine/>按 <Action:CameraReferenceFrame/> 可切换相机模式，按住鼠标右键可平移视角。<NewLine/>绝大多数界面面板都可以通过拖动移动位置、调整大小或隐藏。<NewLine/>KSA 采用较为传统的飞行器操控方式，<NewLine/>按 <Action:OpenGameSettings/> 打开设置菜单的“控制”分页即可查看键位。<NewLine/>按 <Action:ToggleMap/> 可在飞行器视角与星图视角之间切换。<NewLine/>星图视角便于规划交会机动与探索太阳系，操作方式略有不同，<NewLine/>你也可以左键点击轨道上的任意位置来规划机动点火。<NewLine/>在顶部菜单栏中，通过“宇宙”->“前往”可快速跳转至其他天体，<NewLine/>通过“视图”->“轨道线”可开启或关闭各个天体的轨道显示。<NewLine/>时间加速倍率可通过 <Action:SimSpeedIncrease/> 提高、通过 <Action:SimSpeedDecrease/> 降低；<NewLine/>按 <Action:ToggleGroundTracking/> 可开关地面轨迹追踪，<NewLine/>按 <Action:ToggleTransferPlan/> 可开关轨道转移规划器。<Separator/>",
+    "UPDATE AVAILABLE": "发现可用更新",
+    "YOUR VERSION": "当前版本",
+    "AVAILABLE VERSION": "可用版本",
+    "GET": "获取更新",
+    "ON": "开",
+    "OFF": "关",
+    "OKAY": "确定",
+    "CANCEL": "取消",
+    "CONFIRM": "确认",
+    "EXIT": "退出游戏",
+    "Are you sure you want to exit the game?": "确定要退出游戏吗？",
+    "PAUSED": "已暂停",
+    "SIMULATION PAUSED": "模拟已暂停",
+    "RESUME": "继续游戏",
+    "SAVE/LOAD": "保存 / 读取",
+    "EXIT EDITOR": "退出编辑器",
+    "NEW VEHICLE": "新建飞行器",
+    "LAUNCH VEHICLE": "发射飞行器",
+    "RECOVER VEHICLE": "回收飞行器",
+    "RECOVER": "回收",
+    "ABANDON VEHICLE": "放弃飞行器",
+    "Are you sure you want to abandon this vehicle?": "确定要放弃这艘飞行器吗？",
+    "SETTINGS": "设置",
+    "Settings": "设置",
+    "QUIT": "退出",
+    "RESTART": "重启游戏",
+    "CONTINUE": "继续",
+    "DISCARD": "放弃更改",
+    "Restart": "重启",
+    "Continue": "继续",
+    "Discard": "放弃",
+    "REQUIRES RESTART": "需要重启",
+    "The game needs to be restarted for the changes to take effect.": "需要重启游戏才能使更改生效。",
+    "UNSAVED SETTING CHANGES": "有未保存的设置更改",
+    "You have unsaved changes which will not be applied, do you want to discard these?": "你有尚未应用的更改，确定要放弃这些更改吗？",
+    "APPLY": "应用",
+    "RESET": "重置",
+    "CLOSE": "关闭",
+    "RESET KEYS": "重置键位",
+    "NO PENDING CHANGES": "没有待应用的更改",
+    "RESTART REQUIRED ON APPLY": "应用后需要重启游戏",
+    "OUTPUT": "输出设置",
+    "CAMERA AND FRAME": "相机与帧控制",
+    "DISPLAY": "显示",
+    "Unlimited": "无限制",
+    "unavailable": "不可用",
+    "Controls": "控制",
+    "Simulation": "模拟",
+    "Console": "控制台",
+    "Mods": "模组",
+    "Display": "显示",
+    "Graphics": "图形",
+    "Audio": "音频",
+    "Interface": "界面",
+    "Windowed": "窗口化",
+    "Borderless": "无边框窗口",
+    "Fullscreen": "全屏",
+    "Disabled": "禁用",
+    "VeryLow": "极低",
+    "Low": "低",
+    "Medium": "中",
+    "High": "高",
+    "Ultra": "极高",
+    "Extreme": "极致",
+    "Off": "关闭",
+    "On": "开启",
+    "Yes": "是",
+    "No": "否",
+    "Auto": "自动",
+    "Manual": "手动",
+    "None": "无",
+    "NONE": "无",
+    "Never": "从不",
+    "Monitor the fullscreen and borderless modes cover, listed with each screen's name and resolution. A windowed window is moved by dragging it.": "全屏和无边框模式所覆盖的显示器（按屏幕名称与分辨率列出）。窗口化模式下可直接拖动窗口移动。",
+    "Presents in HDR on this screen. The scene always uses the GT7 tonemapper in HDR, the Tonemapper setting only applies to SDR.": "在此屏幕上以 HDR 输出画面。HDR 模式下场景始终使用 GT7 色调映射，色调映射设置仅对 SDR 生效。",
+    "How HDR frames are sent to the screen. Auto uses HDR10 where the screen offers it, otherwise scRGB. A format the screen doesn't offer falls back to the other. This screen offers scRGB and HDR10.": "向屏幕输出 HDR 帧的方式。“自动”在屏幕支持时优先使用 HDR10，否则使用 scRGB。此屏幕同时支持 scRGB 与 HDR10。",
+    "How HDR frames are sent to the screen. Auto uses HDR10 where the screen offers it, otherwise scRGB. A format the screen doesn't offer falls back to the other. This screen offers scRGB only.": "向屏幕输出 HDR 帧的方式。“自动”在屏幕支持时优先使用 HDR10，否则使用 scRGB。此屏幕仅支持 scRGB。",
+    "How HDR frames are sent to the screen. Auto uses HDR10 where the screen offers it, otherwise scRGB. A format the screen doesn't offer falls back to the other. This screen offers HDR10 only.": "向屏幕输出 HDR 帧的方式。“自动”在屏幕支持时优先使用 HDR10，否则使用 scRGB。此屏幕仅支持 HDR10。",
+    "Brightness of white UI. Match it to the system's SDR content brightness so the game sits alongside other windows.": "白色 UI 的亮度。建议与系统的 SDR 内容亮度保持一致，以便游戏与其他窗口协调显示。",
+    "Brightness of sunlit surfaces like clouds and terrain. Can sit above UI Brightness so the world stands out from the UI, highlights like the sun go brighter still.": "云层与地形等日照表面的亮度。可高于 UI 亮度以突出场景层次，太阳等高光会更加明亮。",
+    "Brightest the display can show. Highlights roll off towards this, so set it to the display's rated peak.": "显示器能达到的最高峰值亮度。高光将向此上限平滑过渡，请设为显示器的额定峰值亮度。",
+    "Global Scale of Hud elements": "HUD 界面元素的全局缩放比例",
+    "UI text size. Windows, widgets and tooltips scale with it.": "UI 文本大小。窗口、控件和提示框都会随之缩放。",
+    "This should generally be set to only a portion of the number CPU cores your system has.": "一般建议仅设置为系统 CPU 核心数的一部分。",
+    "HELD": "按住",
+    "INPUT": "按键",
+    "PRESS A KEY OR MOUSE BUTTON": "请按下键盘按键或鼠标按键",
+    "SHIFT": "SHIFT",
+    "CONTROL": "控制",
+    "ALT": "ALT",
+    "SUPER": "SUPER",
+    "GAME SAVES": "游戏存档",
+    "SAVE GAME": "保存游戏",
+    "LOAD SAVE": "加载存档",
+    "OVERWRITE SAVE": "覆盖存档",
+    "VEHICLE SAVES": "飞行器存档",
+    "SAVE VEHICLE": "保存飞行器",
+    "LAYOUTS": "界面布局",
+    "SAVE LAYOUT": "保存布局",
+    "OVERWRITE LAYOUT": "覆盖布局",
+    "DELETE LAYOUT": "删除布局",
+    "Default": "默认",
+    "Please enter a filename to continue.": "请输入文件名以继续。",
+    "A name needs at least one letter or number.": "名称至少需要包含一个字母或数字。",
+    "Save": "保存",
+    "Select a part tree to save.": "请选择要保存的部件树。",
+    "VERSION HISTORY": "版本历史",
+    "Show on Version Change": "版本更新时显示",
+    "Minor Bodies": "小天体",
+    "Asteroids": "小行星",
+    "Comets": "彗星",
+    "Planets": "行星",
+    "Vehicles": "飞行器",
+    "Debris": "残骸",
+    "FLIGHT PLAN": "飞行计划",
+    "ALL PLANS EXPIRE": "全部计划过期时间",
+    "ALL PLANS UPDATE IN": "全部计划更新于",
+    "MAIN FPL EXPIRES": "主飞行计划过期时间",
+    "CLASS": "类别",
+    "TOTAL": "总计",
+    "SITUATION": "当前状态",
+    "DYNAMIC PRESSURE": "动压",
+    "G-FORCE": "过载",
+    "GRAVITATION": "重力加速度",
+    "PROPELLANT MASS": "推进剂质量",
+    "NEARBY VEHICLE": "附近飞行器",
+    "Fine": "精细",
+    "Coarse": "粗调",
+    "Periapsis": "近拱点",
+    "Apoapsis": "远拱点",
+    "Inclination": "轨道倾角",
+    "Eccentricity": "偏心率",
+    "SemiMajorAxis": "半长轴",
+    "SemiMinorAxis": "半短轴",
+    "Period": "轨道周期",
+    "ArgumentOfPeriapsis": "近拱点幅角",
+    "LongitudeOfAscendingNode": "升交点经度",
+    "SMA": "半长轴",
+    "Absolute": "绝对高度",
+    "Above Atmosphere": "大气层之上",
+    "Top-Down": "俯视图",
+    "Altitude": "高度图",
+    "Scale: ": "比例：",
+    "Closest ": "最近交会 ",
+    "Est. impact with: ": "预计撞击目标：",
+    "Impact with: ": "撞击目标：",
+    "Current Target:": "当前目标：",
+    "Burn Relative Inclination:": "机动后相对倾角：",
+    "Relative Inclination:": "相对倾角：",
+    "DELETE BURN": "删除机动",
+    "MOVE TO VEHICLE FLIGHTPLAN": "移至飞行器飞行计划",
+    "MAKE VEHICLE TRANSFER FLIGHTPLAN": "设为飞行器转移计划",
+    "Circularize": "圆轨化",
+    "Match Target Plane": "匹配目标轨道面",
+    "Edit": "编辑",
+    "Delete": "删除",
+    "Patch": "轨道段",
+    "MAP VIEW": "星图视图",
+    "VIEW": "查看",
+    "VIEWING": "当前查看",
+    "SCOPE": "视野范围",
+    "OFFSET X": "X 偏移",
+    "OFFSET Y": "Y 偏移",
+    "OFFSET Z": "Z 偏移",
+    "OVERLAYS": "叠加层",
+    "BODY GRID PLANES": "天体网格平面",
+    "Draw the equatorial plane of the followed body and its target alongside the ecliptic.": "同时绘制所跟随天体与其目标的赤道面及黄道面。",
+    "ALIGN PLANES": "对齐平面",
+    "Hold every plane parallel to the ecliptic instead of orienting it by its body's axial tilt.": "使所有参考平面保持与黄道面平行，而非按天体自转轴倾角倾斜。",
+    "MAGNETOSPHERES": "磁层",
+    "Draw each magnetised body's radiation belts, field lines, magnetopause and bow shock.": "绘制带磁天体的辐射带、磁感线、磁层顶与弓形激波。",
+    "SPACE WEATHER": "太空天气",
+    "Draw each star's active regions, the magnetic field line from the star to what you are viewing, and CMEs in flight. A CME's front is drawn where its forecast puts it, between its earliest and latest arrival.": "绘制各恒星的活动区、恒星至当前观察目标的磁感线，以及运行中的日冕物质抛射（CME）。CME 前锋按预测的最早与最晚到达区间位置绘制。",
+    "MODE": "模式",
+    "Vehicle": "飞行器",
+    "VEHICLE": "飞行器",
+    "Release": "释放",
+    "Map": "星图",
+    "Take": "接管",
+    "CAMERA": "相机",
+    "Recenter": "回中",
+    "Focus Vehicle": "聚焦飞行器",
+    "MAP CONTROL": "星图控制",
+    "VEHICLE CONTROL": "飞行器控制",
+    "Space Weather": "太空天气",
+    "Selected": "当前选中",
+    "Bodies with vehicles": "含飞行器的天体",
+    "none": "无",
+    "Universe Manifest": "宇宙清单",
+    "CLEAR DEBRIS": "清除残骸",
+    "Recover": "回收",
+    "DESTROY": "摧毁",
+    "whole body": "整个天体",
+    "TRANSFER PLANNING": "轨道转移规划",
+    "PLAN": "方案",
+    "PLAN TYPE": "方案类型",
+    "Interstellar": "星际转移",
+    "N/A": "不适用",
+    "SOURCE": "出发点",
+    "Source": "出发点",
+    "Hohmann": "霍曼转移",
+    "DESTINATION": "目的地",
+    "NONE AVAILABLE": "无可用目标",
+    "Destination": "目的地",
+    "TRANSFER WINDOW": "转移窗口",
+    "TIME OF FLIGHT": "飞行时间",
+    "TIME UNIT": "时间单位",
+    "MINIMUM TIME OF FLIGHT": "最短飞行时间",
+    "MAXIMUM TIME OF FLIGHT": "最长飞行时间",
+    "THREADS": "线程数",
+    "SET TARGET": "设为目标",
+    "SHOW PARENT/TARGET ALIGNMENT": "显示母星/目标相位对齐",
+    "MUST HAVE A VALID ORBIT": "必须处于有效轨道上",
+    "CALCULATE": "计算",
+    "RE-CALCULATE": "重新计算",
+    "Circularize Apoapsis": "远拱点圆轨化",
+    "Circularize Periapsis": "近拱点圆轨化",
+    "NO SOURCE VEHICLE": "没有出发飞行器",
+    "NO VALID APSIS ON THIS ORBIT": "该轨道上没有有效拱点",
+    "BEST TRANSFER": "最优转移",
+    "SELECT BEST DV": "选择最低 ΔV 方案",
+    "SELECT BEST DV + INTERCEPT VEL": "选择最低 ΔV + 交会速度方案",
+    "SELECTED TRANSFER": "已选转移方案",
+    "PREVIEW SELECTED TRANSFER": "预览已选转移轨迹",
+    "PREVIEW SELECTED TRANSFER FLIGHT PLAN": "预览已选转移飞行计划",
+    "PREVIEW LAMBERT TRANSFER": "预览兰伯特转移",
+    "DEPARTURE × FLIGHT TIME - DV": "出发时间 × 飞行时间 - ΔV 猪排图",
+    "NO SOLUTION FOUND": "未找到可行解",
+    "CALCULATING…": "正在计算…",
+    "NO SELECTION": "未选择",
+    "TRANSFER SELECTED": "已选择转移",
+    "CREATE": "创建",
+    "SPEED UP BURN IN": "加速点火倒计时",
+    "SLOW DOWN BURN IN": "减速点火倒计时",
+    "ARRIVES IN": "抵达倒计时",
+    "ARRIVAL PERIAPSIS": "抵达近拱点",
+    "PLANNED SPEED UP BURN": "已规划加速点火",
+    "PLANNED SLOW DOWN BURN": "已规划减速点火",
+    "DEPART": "出发",
+    "TRANSIT": "航行",
+    "INTERCEPT VELOCITY": "交会速度",
+    "CLOSEST APPROACH": "最近距离",
+    "NO STAR NEARBY": "附近没有恒星",
+    "NO OTHER STAR": "没有其他恒星",
+    "DEPARTING": "离港加速",
+    "CROSSING": "星际巡航",
+    "DISTANCE": "距离",
+    "NO ACTIVE ANTIMATTER DRIVE": "没有激活的反物质引擎",
+    "MAX SPEED": "最高速度",
+    "SPEED UP BURN ANTIMATTER": "加速阶段反物质用量",
+    "SLOW DOWN BURN ANTIMATTER": "减速阶段反物质用量",
+    "FINAL SPEED": "末速度",
+    "CIRCULAR SPEED AT PERIAPSIS": "近拱点圆轨道速度",
+    "THE SPEED UP BURN GOES NOWHERE": "加速点火无法离开当前引力井",
+    "SPEED UP BURN": "加速点火",
+    "COAST": "滑行段",
+    "COAST TIME": "滑行时间",
+    "HYDROGEN SCOOPED": "采集氢量",
+    "SLOW DOWN BURN": "减速点火",
+    "NOT ENOUGH ROOM LEFT TO SLOW DOWN": "剩余距离不足以完成减速",
+    "SLOW DOWN BURN RUNS OUT OF ANTIMATTER": "减速点火期间反物质将耗尽",
+    "JOURNEY": "全程",
+    "MUST DEPART FROM A BODY ORBITING THE STAR": "必须从绕恒星运行的天体出发",
+    "NO DEPARTURE FOUND AT THIS SPEED": "在此速度下未找到出发窗口",
+    "BURN TIME": "点火时长",
+    "ENDS AT": "结束时间",
+    "ANTIMATTER USED": "反物质消耗",
+    "HYDROGEN USED": "氢消耗",
+    "HALFWAY": "中点",
+    "VESSEL BURNED AWAY": "飞行器已在途中烧毁",
+    "TARGET SPEED": "目标速度",
+    "SPEED AFTER": "机动后速度",
+    "ANTIMATTER": "反物质",
+    "HYDROGEN": "氢",
+    "TARGET PERIAPSIS": "目标近拱点",
+    "APPROACH CORRECTION": "抵近修正",
+    "ARRIVING": "正在抵达",
+    "NO CORRECTION FOUND": "未找到修正方案",
+    "CALCULATING CORRECTION…": "正在计算修正…",
+    "PERIAPSIS": "近拱点",
+    "CORRECTION": "轨道修正",
+    "TIME": "时间",
+    "REL VELOCITY": "相对速度",
+    "CLOSEST": "最近距离",
+    "LEAVING": "离开",
+    "AFTER SLOWING DOWN": "减速后",
+    "Seconds": "秒",
+    "Minutes": "分",
+    "Hours": "小时",
+    "Days": "天",
+    "Weeks": "周",
+    "Years": "年",
+    "NEW VEHICLE?": "新建飞行器？",
+    "CLEAR & CREATE": "清空并新建",
+    "UNSAVED VEHICLES": "未保存的飞行器",
+    "SAVE": "保存",
+    "EXIT ANYWAY": "仍然退出",
+    "NEW VEHICLE ANYWAY": "仍然新建",
+    "DELETE": "删除",
+    "LAUNCH": "发射",
+    "CREW ASSIGNMENT": "乘员分配",
+    "Crew Assignment": "乘员分配",
+    "Fill Seats": "填满席位",
+    "Fill ALL vehicle seats": "填满所有飞行器席位",
+    "Mission": "任务",
+    "OPEN IN EDITOR": "在编辑器中打开",
+    "Enough for the mission": "足以完成本次任务",
+    "STOCK ALL": "全部补给",
+    "Stock all": "全部补给",
+    "Stock for mission": "按任务补给",
+    "STOCK FOR MISSION": "按任务补给",
+    "Fill air and water": "加满空气与饮水",
+    "LAUNCH ANYWAY": "仍然发射",
+    "NO CREW ASSIGNED": "未分配乘员",
+    "No kittens have been assigned to any seat. Launch anyway?": "尚未向任何座位分配小猫宇航员，仍然要发射吗？",
+    "UNDO": "撤销",
+    "REDO": "重做",
+    "SWITCH VEHICLE": "切换飞行器",
+    "Select a part tree to make the active vehicle.": "选择一个部件树作为当前激活飞行器。",
+    "AUTO GROUPS": "自动分组",
+    "RESOURCES": "资源",
+    "Resources": "资源",
+    "Resource Groups": "资源分组",
+    "SELECT PART TREE": "选择部件树",
+    "SELECT": "选择",
+    "PLACE": "放置",
+    "TRANS": "移动",
+    "ROTATE": "旋转",
+    "SCALE": "缩放",
+    "ASMB": "装配体",
+    "LOCAL": "局部",
+    "INHERIT": "继承",
+    "SNAP": "吸附",
+    "FREE": "自由",
+    "ORBIT": "轨道",
+    "ORTHO": "正交",
+    "PERSP": "透视",
+    "MASS": "质量",
+    "All": "全部",
+    "All Sizes": "全部尺寸",
+    "Variant": "变体",
+    "Bin: drag a part here to delete it": "回收站：将部件拖到此处删除",
+    "Drop part here to delete": "拖放到此处删除部件",
+    "Camera: Free (click for Orbit)": "相机：自由（点击切为轨道）",
+    "Projection: Perspective (click for Orthographic)": "投影：透视（点击切为正交）",
+    "Projection: Orthographic (click for Perspective)": "投影：正交（点击切为透视）",
+    "Center of Mass: Hidden (grey: dry, blue: wet)": "质心：隐藏（灰：干重，蓝：湿重）",
+    "Center of Mass: Shown (grey: dry, blue: wet)": "质心：显示（灰：干重，蓝：湿重）",
+    "Every resource on this vehicle is already at max capacity.": "该飞行器上的所有资源均已满载。",
+    "Fill every resource on this vehicle to max capacity.": "将该飞行器上的所有资源补满。",
+    "Automatic resource grouping. Switch off to manage resource groups manually.": "自动资源分组。关闭后可手动管理资源分组。",
+    "Open the Resource Groups window": "打开资源分组窗口",
+    "Fuel line endpoints must be on the same vehicle": "燃料管线两端必须位于同一飞行器上",
+    "Both fuel ports are on the same part": "两个燃料接口不能位于同一个部件上",
+    "These parts already share a fuel line": "这些部件之间已连接燃料管线",
+    "That part has no fuel port": "该部件没有燃料接口",
+    "Donor tank is empty - line won't flow until it's fuelled": "供料燃料箱为空——加注推进剂前管线不会流通",
+    "Donor and receiver hold different propellants - line won't flow": "供料与受料燃料箱内推进剂不同——管线不会流通",
+    "Snap camera to top view": "将相机切换至顶视图",
+    "Snap camera to bottom view": "将相机切换至底视图",
+    "Snap camera to right view": "将相机切换至右视图",
+    "Snap camera to left view": "将相机切换至左视图",
+    "Snap camera to back view": "将相机切换至后视图",
+    "Snap camera to front view": "将相机切换至前视图",
+    "Control From Here": "从此控制",
+    "Dock": "对接",
+    "Decouple": "分离",
+    "Electricity": "电力",
+    "Stowed": "已收起",
+    "Armed": "已待命",
+    "LineStretch": "伞绳展直",
+    "Reefed": "收口减速中",
+    "Disreefing": "开伞解除收口",
+    "Full": "完全展开",
+    "Cut": "已切断",
+    "Ripped": "已撕裂",
+    "SeveredLines": "伞绳断裂",
+    "Unknown": "未知",
+    "Failed": "已故障",
+    "Standby": "待机",
+    "Storm standby": "风暴待机",
+    "Rebooting": "正在重启",
+    "No power": "无电力",
+    "Not draining": "未耗电",
+    "Charging": "充电中",
+    "Out of power": "电量耗尽",
+    "No battery": "无电池",
+    "Kitten Roster": "小猫花名册",
+    "ROSTER": "现役名册",
+    "RETIRED": "已退役",
+    "MEMORIAL": "纪念名录",
+    "Life Support": "生命维持",
+    "LIFE SUPPORT": "生命维持",
+    "TRANSFER SUPPLIES": "转移补给",
+    "Transfer": "转移",
+    "Open Life Support": "打开生命维持面板",
+    "Air": "空气",
+    "Water": "水",
+    "Food": "食物",
+    "CO₂ Scrubber": "二氧化碳吸附剂",
+    "air": "空气",
+    "water": "水",
+    "food": "食物",
+    "CO₂ scrubber": "二氧化碳吸附剂",
+    "Breathing outside air": "呼吸外部空气",
+    "breathing outside air": "正在呼吸外部空气",
+    "Healthy": "健康",
+    "Warning": "警告",
+    "Impaired": "状态受损",
+    "Incapacitated": "丧失行动能力",
+    "Dead": "已阵亡",
+    "Mission over": "任务结束",
+    "short ": "短缺 ",
+    "enough": "充足",
+    "not used": "未使用",
+    "Open hatch": "打开舱门",
+    "Close hatch": "关闭舱门",
+    "Docking hatch": "对接舱门",
+    "No kittens planned": "未规划乘员",
+    "Move": "移动",
+    "Move supplies": "转移补给",
+    "Pick on vessel": "在飞船上选择",
+    "Stow": "存放",
+    "Supplies": "补给品",
+    "Let go": "松手",
+    "Grab": "抓取",
+    "Board": "登舱",
+    "Habitat": "居住舱",
+    "This part": "此部件",
+    "No crew": "无乘员",
+    "no crew": "无乘员",
+    "EVA": "舱外活动",
+    "Flight": "飞行",
+    "Radiation Dose:": "辐射剂量：",
+    "Over 100 years": "超过 100 年",
+    "Labels": "显示标签",
+    "How a kitten is suffering from a missing life support supply: impaired, then incapacitated, then dead.\nAn impaired kitten refuses to EVA. An incapacitated kitten cannot move seats or fly.": "小猫因缺乏生命维持补给而受影响的阶段：状态受损 -> 丧失行动能力 -> 阵亡。\n状态受损的小猫拒绝出舱（EVA）；丧失行动能力的小猫无法更换座位或操控飞船。"
+  },
+  "prefixes": [
+    [
+      "Reported usage and budget: ~",
+      "已报告显存占用与预算：~"
+    ],
+    [
+      " Reported usage and budget: ~",
+      " 已报告显存占用与预算：~"
+    ],
+    [
+      "VRAM: ~",
+      "显存：~"
+    ],
+    [
+      "BUILD ",
+      "构建版本 "
+    ],
+    [
+      "Are you sure you want to recover ",
+      "确定要回收 "
+    ],
+    [
+      "Are you sure you want to destroy ",
+      "确定要摧毁 "
+    ],
+    [
+      "You are currently in a game, are you sure you want to load '",
+      "当前正在游戏中，确定要读取存档 '"
+    ],
+    [
+      "Are you sure you want to overwrite save '",
+      "确定要覆盖存档 '"
+    ],
+    [
+      "Are you sure you want to overwrite layout '",
+      "确定要覆盖布局 '"
+    ],
+    [
+      "Are you sure you want to delete layout '",
+      "确定要删除布局 '"
+    ],
+    [
+      "Are you sure you want to delete all ",
+      "确定要清除本星系中的全部 "
+    ],
+    [
+      "A new mod with id '",
+      "发现新模组 '"
+    ],
+    [
+      "Control From Here: ",
+      "从此控制："
+    ],
+    [
+      "Docking Camera",
+      "对接相机"
+    ],
+    [
+      "Set as Target",
+      "设为目标"
+    ],
+    [
+      "Set Target: ",
+      "设置目标："
+    ],
+    [
+      "Viewing ",
+      "正在查看 "
+    ],
+    [
+      "Acute dose ",
+      "急性剂量 "
+    ],
+    [
+      "Lifetime dose ",
+      "累计剂量 "
+    ],
+    [
+      "Carrying ",
+      "携带中 "
+    ],
+    [
+      "Lasts ",
+      "可持续 "
+    ],
+    [
+      "Assuming ",
+      "按假设 "
+    ],
+    [
+      "Transfer ",
+      "转移 "
+    ],
+    [
+      "From ",
+      "从 "
+    ],
+    [
+      "Orbiting ",
+      "正绕行 "
+    ],
+    [
+      "Planet: ",
+      "行星："
+    ],
+    [
+      "Select a part to ",
+      "请选择部件以"
+    ],
+    [
+      "Place Mode [",
+      "放置模式 ["
+    ],
+    [
+      "Translate Mode [",
+      "移动模式 ["
+    ],
+    [
+      "Rotation Mode [",
+      "旋转模式 ["
+    ],
+    [
+      "Scale Mode [",
+      "缩放模式 ["
+    ],
+    [
+      "Reference Frame: ",
+      "参考坐标系："
+    ],
+    [
+      "Symmetry: ",
+      "对称数量："
+    ],
+    [
+      "Symmetry Inheritance: ",
+      "对称继承："
+    ],
+    [
+      "Angle Snapping: ",
+      "角度吸附："
+    ],
+    [
+      "Camera: Orbit (click for Free) [",
+      "相机：轨道（点击切为自由）["
+    ],
+    [
+      "Navigation target",
+      "导航目标"
+    ],
+    [
+      "Screen ",
+      "显示器 "
+    ],
+    [
+      "Decoupler '",
+      "分离器 '"
+    ],
+    [
+      "Tank '",
+      "储箱 '"
+    ],
+    [
+      "Seat ",
+      "座位 "
+    ],
+    [
+      "Group ",
+      "分组 "
+    ],
+    [
+      "Patch '",
+      "轨道段 '"
+    ],
+    [
+      "Activity: ",
+      "太阳活动："
+    ],
+    [
+      "Wind at 1 AU: ",
+      "1 AU 处太阳风："
+    ],
+    [
+      "CMEs: ",
+      "日冕物质抛射："
+    ],
+    [
+      "Active regions: ",
+      "活动区："
+    ],
+    [
+      "Solar wind: ",
+      "太阳风："
+    ],
+    [
+      "Geomagnetic storm: ",
+      "地磁暴："
+    ],
+    [
+      "Radiation storm: ",
+      "太阳辐射暴："
+    ],
+    [
+      "BURN ",
+      "机动点火 "
+    ]
+  ],
+  "suffixes": [
+    [
+      " TABS PENDING",
+      " 个分页有待应用更改"
+    ],
+    [
+      " TAB PENDING",
+      " 个分页有待应用更改"
+    ],
+    [
+      " PENDING",
+      " 项待应用"
+    ],
+    [
+      " SAVES",
+      " 个存档"
+    ],
+    [
+      " SAVE",
+      " 个存档"
+    ],
+    [
+      " VEHICLES",
+      " 艘飞行器"
+    ],
+    [
+      " VEHICLE",
+      " 艘飞行器"
+    ],
+    [
+      " LAYOUTS",
+      " 个布局"
+    ],
+    [
+      " LAYOUT",
+      " 个布局"
+    ],
+    [
+      " ENTRIES",
+      " 条记录"
+    ],
+    [
+      " ENTRY",
+      " 条记录"
+    ],
+    [
+      " KITTENS",
+      " 只小猫"
+    ],
+    [
+      " KITTEN",
+      " 只小猫"
+    ],
+    [
+      " LOST",
+      " 阵亡"
+    ],
+    [
+      " RETIRED",
+      " 退役"
+    ],
+    [
+      " workers",
+      " 工作线程"
+    ],
+    [
+      " debris objects in this system?",
+      " 个残骸吗？"
+    ],
+    [
+      "' has been found, do you want it enabled?",
+      "'，是否启用该模组？"
+    ],
+    [
+      " | Target Track",
+      " | 目标交会追踪"
+    ],
+    [
+      " | Ground Track",
+      " | 地面轨迹"
+    ],
+    [
+      " - Set Orbit",
+      " - 设置轨道"
+    ],
+    [
+      " - Physics",
+      " - 物理调试"
+    ],
+    [
+      " - Flight Computer",
+      " - 飞控计算机"
+    ],
+    [
+      " (default)",
+      "（默认）"
+    ],
+    [
+      " (Existing Vehicle)",
+      "（现有飞行器）"
+    ],
+    [
+      " kittens planned",
+      " 只已规划小猫"
+    ],
+    [
+      " kitten planned",
+      " 只已规划小猫"
+    ],
+    [
+      " (EVA)",
+      "（舱外活动）"
+    ]
+  ]
+}

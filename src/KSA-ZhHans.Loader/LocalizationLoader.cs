@@ -10,100 +10,546 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using Brutal.Localization;
 using Brutal.Localization.ResX;
+using HarmonyLib;
 using KsaFontManager = KSA.FontManager;
 using KsaGameSettings = KSA.GameSettings;
-using KsaModEntry = KSA.ModEntry;
-using KsaModLibrary = KSA.ModLibrary;
 using KsaProgram = KSA.Program;
 
 namespace KSAZhHans.Loader;
 
 internal static class KsaZhHansEntry
 {
-    public static void Run(int expectedMainThreadId)
+    private static LocalizationLoader? _loader;
+
+    public static void InitializeOnStartup(int mainThreadId)
     {
         var loader = new LocalizationLoader();
-        loader.Start(expectedMainThreadId);
+        _loader = loader;
+        loader.Start(mainThreadId);
     }
+
+    internal static LocalizationLoader? Instance => _loader;
 }
 
 public sealed class LocalizationLoader
 {
     private const string ChineseFontName = "NotoSansSC-Regular";
     private const string FallbackFontName = "JetBrainsMono-Regular";
-    private const int PollIntervalMs = 50;
-    private const int LoadedWaitIntervalMs = 100;
-    private const int BootWaitTimeoutMs = 120_000;
-    private const int FontRebuildWaitTimeoutMs = 15_000;
+    private const string HarmonyId = "ksa.zhhans.linux";
 
     private static readonly object LogLock = new();
     private static string? _logFilePath;
 
+    private static LocalizationLoader? _activeInstance;
     private readonly Dictionary<LStringId, string> _translations = new();
     private LocalizedStrings.GetLocalizedStringDelegate? _previousProvider;
     private LocalizedStrings.GetLocalizedStringDelegate? _provider;
+
+    private Harmony? _harmony;
+    private string _modDir = string.Empty;
+    private int _localizationHooked;
+    private int _imguiHooked;
+    private int _ksaHooked;
+    private bool _initialFontApplied;
+    private bool _fontActivatedLogged;
+    private bool _fallbackTriggered;
     private bool _processExitHooked;
 
-    public void Start(int expectedMainThreadId = 0)
+    public void Start(int mainThreadId = 0)
     {
-        string modDir = GetModDirectory();
-        string modId = Path.GetFileName(modDir);
+        _activeInstance = this;
+        _modDir = GetModDirectory();
+        string modId = Path.GetFileName(_modDir);
         if (string.IsNullOrWhiteSpace(modId))
         {
             modId = "KSA-ZhHans";
         }
 
-        InitLogFile(modDir);
-        Log($"Session started. ModDir='{modDir}', ModId='{modId}', ExpectedMainThreadId={expectedMainThreadId}");
+        InitLogFile(_modDir);
+        Log($"Session started (Harmony StartupHook). ModDir='{_modDir}', ModId='{modId}', ThreadId={mainThreadId}");
 
-        // CRITICAL: Do NOT touch KSA.Program on this background thread before KSA.Program..ctor
-        // runs FontManager.Initialize() on the real main thread. Touching KSA.Program first would
-        // execute KSA.Program..cctor on this thread and set MainThreadId to the wrong thread.
-        if (!WaitForFontManagerInitialized())
-        {
-            Log("Timed out waiting for KSA font manager initialization.", isError: true);
-            return;
-        }
-
-        if (expectedMainThreadId > 0)
-        {
-            VerifyMainThreadId(expectedMainThreadId);
-        }
-
-        bool enabled = WaitAndCheckModEnabled(modId);
-        Log($"Manifest enabled check for '{modId}': {enabled}");
+        string manifestPath = Path.GetFullPath(Path.Combine(_modDir, "..", "..", "manifest.toml"));
+        bool enabled = IsModEnabledInManifestFile(manifestPath, modId);
+        Log($"Manifest enabled check for '{modId}' ({manifestPath}): {enabled}");
         if (!enabled)
         {
-            Log($"Mod '{modId}' is disabled in manifest.toml; skipping.");
+            Log($"Mod '{modId}' is disabled in manifest.toml; skipping all hooks.");
             return;
         }
 
-        EnableLocalization(modDir);
-        WaitForKsaLoaded();
-        Log($"KSA.Program.IsLoaded became true (FrameNumber={GetFrameNumber()}).");
+        try
+        {
+            string uiJsonPath = Path.Combine(_modDir, "Languages", "ui-zh-CN.json");
+            UiTranslator.LoadFromFile(uiJsonPath);
+            Log($"Loaded UI dictionary: exact={UiTranslator.ExactCount}, prefixes={UiTranslator.PrefixCount}, suffixes={UiTranslator.SuffixCount}");
+        }
+        catch (Exception ex)
+        {
+            Log($"Failed to load UI translation dictionary: {ex}", isError: true);
+        }
 
-        WaitForLiveFrames(5);
-        PrepareChineseFont(modDir);
-        VerifyFontRebuild();
+        try
+        {
+            string languageFile = Path.Combine(_modDir, "Languages", "zh-CN.resx");
+            LoadTranslations(languageFile);
+            Log($"Loaded {_translations.Count} RESX translations from '{languageFile}'.");
+        }
+        catch (Exception ex)
+        {
+            Log($"Failed to load zh-CN.resx: {ex}", isError: true);
+        }
+
+        _harmony = new Harmony(HarmonyId);
+
+        if (!_processExitHooked)
+        {
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => Unload();
+            _processExitHooked = true;
+        }
+
+        AppDomain.CurrentDomain.AssemblyLoad += OnAssemblyLoaded;
+        foreach (Assembly loaded in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            TryHookAssembly(loaded);
+        }
     }
 
     public void Unload()
     {
-        if (_provider is not null && ReferenceEquals(LStrings.LocalizedStringProvider, _provider))
+        AppDomain.CurrentDomain.AssemblyLoad -= OnAssemblyLoaded;
+
+        if (_harmony is not null)
         {
-            if (_previousProvider is null)
+            try
             {
-                LStrings.RemoveLocalizedStringProvider();
+                _harmony.UnpatchAll(HarmonyId);
             }
-            else
+            catch
             {
-                LStrings.SetLocalizedStringProvider(_previousProvider);
+                // Best-effort cleanup on shutdown.
             }
+        }
+
+        try
+        {
+            if (_provider is not null && ReferenceEquals(LStrings.LocalizedStringProvider, _provider))
+            {
+                if (_previousProvider is null)
+                {
+                    LStrings.RemoveLocalizedStringProvider();
+                }
+                else
+                {
+                    LStrings.SetLocalizedStringProvider(_previousProvider);
+                }
+            }
+        }
+        catch
+        {
+            // Ignore shutdown errors if Brutal.Localization was not loaded.
         }
 
         _translations.Clear();
         _provider = null;
         _previousProvider = null;
+    }
+
+    private void OnAssemblyLoaded(object? sender, AssemblyLoadEventArgs args)
+    {
+        TryHookAssembly(args.LoadedAssembly);
+    }
+
+    private void TryHookAssembly(Assembly assembly)
+    {
+        string? name = assembly.GetName().Name;
+        if (string.IsNullOrEmpty(name))
+        {
+            return;
+        }
+
+        switch (name)
+        {
+            case "Brutal.Localization":
+                if (Interlocked.Exchange(ref _localizationHooked, 1) == 0)
+                {
+                    EnsureLocalizedStringProvider();
+                }
+                break;
+
+            case "Brutal.ImGui":
+                if (Interlocked.Exchange(ref _imguiHooked, 1) == 0 && _harmony is not null)
+                {
+                    ApplyImGuiHooks(_harmony);
+                }
+                break;
+
+            case "KSA":
+                if (Interlocked.Exchange(ref _ksaHooked, 1) == 0 && _harmony is not null)
+                {
+                    ApplyKsaHooks(_harmony, assembly);
+                }
+                break;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void EnsureLocalizedStringProvider()
+    {
+        try
+        {
+            if (_translations.Count == 0)
+            {
+                return;
+            }
+
+            _provider ??= TryGetLocalizedString;
+            LocalizedStrings.GetLocalizedStringDelegate? current = LStrings.LocalizedStringProvider;
+            if (!ReferenceEquals(current, _provider))
+            {
+                _previousProvider = current;
+                LStrings.SetLocalizedStringProvider(_provider);
+                Log($"Installed LStrings provider ({_translations.Count} strings).");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log($"Failed to install LStrings provider: {ex}", isError: true);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ApplyImGuiHooks(Harmony harmony)
+    {
+        try
+        {
+            (int patched, int skipped) = ImGuiPatches.Apply(harmony, msg => Log(msg));
+            Log($"Applied ImGui Harmony transpilers: patched={patched}, skipped={skipped}.");
+        }
+        catch (Exception ex)
+        {
+            Log($"Failed to apply ImGui Harmony transpilers: {ex}", isError: true);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void ApplyKsaHooks(Harmony harmony, Assembly ksaAssembly)
+    {
+        PatchMethod(
+            harmony,
+            ksaAssembly.GetType("KSA.Languages")?.GetMethod("OnApplicationStart", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static),
+            postfix: nameof(LanguagesOnApplicationStartPostfix),
+            label: "KSA.Languages.OnApplicationStart");
+
+        PatchMethod(
+            harmony,
+            ksaAssembly.GetType("KSA.ModLibrary")?.GetMethod("PrepareAll", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static),
+            postfix: nameof(ModLibraryPrepareAllPostfix),
+            label: "KSA.ModLibrary.PrepareAll");
+
+        PatchMethod(
+            harmony,
+            ksaAssembly.GetType("KSA.StringTokenParser")?.GetMethod("Parse", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static, new[] { typeof(string) }),
+            prefix: nameof(StringTokenParserParsePrefix),
+            label: "KSA.StringTokenParser.Parse");
+
+        PatchMethod(
+            harmony,
+            typeof(KsaFontManager).GetMethod("RegenerateFonts", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static),
+            prefix: nameof(RegenerateFontsPrefix),
+            postfix: nameof(RegenerateFontsPostfix),
+            label: "KSA.FontManager.RegenerateFonts");
+    }
+
+    private static void PatchMethod(
+        Harmony harmony,
+        MethodInfo? target,
+        string? prefix = null,
+        string? postfix = null,
+        string? label = null)
+    {
+        if (target is null)
+        {
+            Log($"Skipped Harmony patch: target method '{label}' was not found.", isError: true);
+            return;
+        }
+
+        try
+        {
+            HarmonyMethod? pre = prefix is null ? null : new HarmonyMethod(typeof(LocalizationLoader).GetMethod(prefix, BindingFlags.NonPublic | BindingFlags.Static)!);
+            HarmonyMethod? post = postfix is null ? null : new HarmonyMethod(typeof(LocalizationLoader).GetMethod(postfix, BindingFlags.NonPublic | BindingFlags.Static)!);
+            harmony.Patch(target, prefix: pre, postfix: post);
+            Log($"Patched {label ?? target.Name}.");
+        }
+        catch (Exception ex)
+        {
+            Log($"Failed to patch {label ?? target.Name}: {ex}", isError: true);
+        }
+    }
+
+    private static void LanguagesOnApplicationStartPostfix()
+    {
+        _activeInstance?.EnsureLocalizedStringProvider();
+    }
+
+    private static void ModLibraryPrepareAllPostfix()
+    {
+        _activeInstance?.EnsureLocalizedStringProvider();
+    }
+
+    private static void StringTokenParserParsePrefix(ref string __0)
+    {
+        if (!string.IsNullOrEmpty(__0))
+        {
+            __0 = UiTranslator.TranslateManaged(__0);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void RegenerateFontsPrefix()
+    {
+        LocalizationLoader? loader = _activeInstance;
+        if (loader is null || loader._fallbackTriggered)
+        {
+            return;
+        }
+
+        try
+        {
+            string fontPath = Path.Combine(loader._modDir, $"{ChineseFontName}.ttf");
+            if (!File.Exists(fontPath))
+            {
+                Log($"Chinese font file not found at '{fontPath}'.", isError: true);
+                return;
+            }
+
+            FieldInfo? fontFilesField = typeof(KsaFontManager).GetField("_fontFiles", BindingFlags.NonPublic | BindingFlags.Static);
+            if (fontFilesField?.GetValue(null) is string[] fontFiles)
+            {
+                if (!fontFiles.Any(path => string.Equals(
+                    Path.GetFileNameWithoutExtension(path),
+                    ChineseFontName,
+                    StringComparison.OrdinalIgnoreCase)))
+                {
+                    string[] updated = fontFiles.Append(fontPath).ToArray();
+                    fontFilesField.SetValue(null, updated);
+                    Log($"Registered '{fontPath}' into FontManager._fontFiles ({fontFiles.Length} -> {updated.Length}).");
+                }
+            }
+
+            if (!IsFontListedInCombo(ChineseFontName))
+            {
+                KsaFontManager.RegisterFont(fontPath);
+                Log($"Registered '{ChineseFontName}' into FontManager.FontFiles.");
+            }
+
+            if (!loader._initialFontApplied)
+            {
+                loader._initialFontApplied = true;
+                var interfaceSettings = KsaGameSettings.Current?.Interface;
+                if (interfaceSettings is not null)
+                {
+                    string currentFont = interfaceSettings.FontName ?? string.Empty;
+                    if (string.IsNullOrWhiteSpace(currentFont) ||
+                        string.Equals(currentFont, FallbackFontName, StringComparison.OrdinalIgnoreCase))
+                    {
+                        interfaceSettings.FontName = ChineseFontName;
+                        Log($"Set startup interface font in memory to '{ChineseFontName}' (was '{currentFont}').");
+                    }
+                    else
+                    {
+                        Log($"Keeping configured interface font '{currentFont}'.");
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log($"Error in RegenerateFontsPrefix: {ex}", isError: true);
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void RegenerateFontsPostfix()
+    {
+        LocalizationLoader? loader = _activeInstance;
+        if (loader is null)
+        {
+            return;
+        }
+
+        try
+        {
+            string? selectedFont = KsaGameSettings.Current?.Interface?.FontName;
+            if (!string.Equals(selectedFont, ChineseFontName, StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (IsFontLoaded(ChineseFontName))
+            {
+                if (!loader._fontActivatedLogged)
+                {
+                    loader._fontActivatedLogged = true;
+                    Log($"Activated font '{ChineseFontName}' (Fonts keys: [{string.Join(", ", GetLoadedFontKeys())}]).");
+                }
+                return;
+            }
+
+            if (!loader._fallbackTriggered)
+            {
+                loader._fallbackTriggered = true;
+                Log($"'{ChineseFontName}' failed to load (null ImFontPtr). Falling back to '{FallbackFontName}'.", isError: true);
+                if (KsaGameSettings.Current?.Interface is not null)
+                {
+                    KsaGameSettings.Current.Interface.FontName = FallbackFontName;
+                    KsaProgram.ScheduleFontRebuild();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log($"Error in RegenerateFontsPostfix: {ex}", isError: true);
+        }
+    }
+
+    internal static bool IsModEnabledInManifestFile(string manifestPath, string modId)
+    {
+        if (!File.Exists(manifestPath))
+        {
+            return true;
+        }
+
+        string? currentId = null;
+        bool? currentEnabled = null;
+        bool inModBlock = false;
+
+        foreach (string rawLine in File.ReadLines(manifestPath))
+        {
+            string line = rawLine.Trim();
+            int commentIdx = line.IndexOf('#');
+            if (commentIdx >= 0)
+            {
+                line = line[..commentIdx].Trim();
+            }
+
+            if (string.IsNullOrEmpty(line))
+            {
+                continue;
+            }
+
+            if (line.StartsWith('['))
+            {
+                if (inModBlock && string.Equals(currentId, modId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return currentEnabled ?? true;
+                }
+
+                inModBlock = string.Equals(line, "[[mods]]", StringComparison.OrdinalIgnoreCase);
+                currentId = null;
+                currentEnabled = null;
+                continue;
+            }
+
+            if (!inModBlock)
+            {
+                continue;
+            }
+
+            int eqIdx = line.IndexOf('=');
+            if (eqIdx <= 0)
+            {
+                continue;
+            }
+
+            string key = line[..eqIdx].Trim();
+            string val = line[(eqIdx + 1)..].Trim();
+
+            if (string.Equals(key, "id", StringComparison.OrdinalIgnoreCase))
+            {
+                currentId = val.Trim('"', '\'');
+            }
+            else if (string.Equals(key, "enabled", StringComparison.OrdinalIgnoreCase) &&
+                     bool.TryParse(val, out bool parsedEnabled))
+            {
+                currentEnabled = parsedEnabled;
+            }
+        }
+
+        if (inModBlock && string.Equals(currentId, modId, StringComparison.OrdinalIgnoreCase))
+        {
+            return currentEnabled ?? true;
+        }
+
+        return true;
+    }
+
+    private static bool IsFontListedInCombo(string fontName)
+    {
+        FieldInfo? uiFontFilesField = typeof(KsaFontManager).GetField("FontFiles", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        if (uiFontFilesField?.GetValue(null) is not IEnumerable list)
+        {
+            return false;
+        }
+
+        foreach (object? item in list)
+        {
+            if (item is null)
+            {
+                continue;
+            }
+
+            Type itemType = item.GetType();
+            string? nameValue = itemType.GetMethod("GetName", BindingFlags.Public | BindingFlags.Instance)?.Invoke(item, null)?.ToString();
+            string? keyValue = itemType.GetMethod("GetKey", BindingFlags.Public | BindingFlags.Instance)?.Invoke(item, null)?.ToString();
+            string? fallbackValue = item.ToString();
+
+            if (string.Equals(nameValue, fontName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(keyValue, fontName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(fallbackValue, fontName, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static IEnumerable<string> GetLoadedFontKeys()
+    {
+        FieldInfo? fontsField = typeof(KsaFontManager).GetField("Fonts", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        if (fontsField?.GetValue(null) is not IDictionary fonts)
+        {
+            return Array.Empty<string>();
+        }
+
+        var keys = new List<string>();
+        foreach (object? key in fonts.Keys)
+        {
+            if (key is not null)
+            {
+                keys.Add(key.ToString() ?? string.Empty);
+            }
+        }
+
+        return keys;
+    }
+
+    private static bool IsFontLoaded(string fontName)
+    {
+        FieldInfo? fontsField = typeof(KsaFontManager).GetField("Fonts", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        if (fontsField?.GetValue(null) is not IDictionary fonts)
+        {
+            return false;
+        }
+
+        object? font = fonts[fontName];
+        if (font is null)
+        {
+            return false;
+        }
+
+        MethodInfo? isNullMethod = font.GetType().GetMethod("IsNull", BindingFlags.Public | BindingFlags.Instance);
+        return isNullMethod is not null && !(bool)isNullMethod.Invoke(font, null)!;
     }
 
     private static void InitLogFile(string modDir)
@@ -159,321 +605,6 @@ public sealed class LocalizationLoader
         {
             // Ignore file I/O errors during logging.
         }
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static bool WaitForFontManagerInitialized()
-    {
-        FieldInfo? fontFilesField = typeof(KsaFontManager).GetField("_fontFiles", BindingFlags.NonPublic | BindingFlags.Static);
-        int elapsed = 0;
-        while (elapsed < BootWaitTimeoutMs)
-        {
-            if (fontFilesField?.GetValue(null) is string[])
-            {
-                return true;
-            }
-
-            Thread.Sleep(PollIntervalMs);
-            elapsed += PollIntervalMs;
-        }
-
-        return false;
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void VerifyMainThreadId(int expectedMainThreadId)
-    {
-        FieldInfo? mainThreadField = typeof(KsaProgram).GetField("MainThreadId", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
-        if (mainThreadField?.GetValue(null) is int actualMainThreadId)
-        {
-            if (actualMainThreadId != expectedMainThreadId)
-            {
-                Log($"Warning: KSA.Program.MainThreadId is {actualMainThreadId}, expected {expectedMainThreadId}.", isError: true);
-            }
-            else
-            {
-                Log($"Verified KSA.Program.MainThreadId={actualMainThreadId}.");
-            }
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static bool WaitAndCheckModEnabled(string modId)
-    {
-        FieldInfo? manifestPreparedField = typeof(KsaModLibrary).GetField("_manifestPrepared", BindingFlags.NonPublic | BindingFlags.Static);
-        int elapsed = 0;
-        while (elapsed < BootWaitTimeoutMs)
-        {
-            bool manifestPrepared = manifestPreparedField?.GetValue(null) is bool flag && flag;
-            IReadOnlyList<KsaModEntry>? mods = KsaModLibrary.Manifest?.Mods;
-            if ((manifestPrepared || IsKsaLoaded()) && mods is not null)
-            {
-                foreach (KsaModEntry entry in mods)
-                {
-                    if (string.Equals(entry.Id, modId, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return entry.Enabled;
-                    }
-                }
-
-                // If manifest is prepared and does not list this mod explicitly, keep enabled
-                // when launched via STARTUP_HOOKS.
-                return true;
-            }
-
-            Thread.Sleep(PollIntervalMs);
-            elapsed += PollIntervalMs;
-        }
-
-        return true;
-    }
-
-    private void EnableLocalization(string modDir)
-    {
-        try
-        {
-            string languageFile = Path.Combine(modDir, "Languages", "zh-CN.resx");
-            LoadTranslations(languageFile);
-
-            _previousProvider = LStrings.LocalizedStringProvider;
-            _provider = TryGetLocalizedString;
-            LStrings.SetLocalizedStringProvider(_provider);
-
-            if (!_processExitHooked)
-            {
-                AppDomain.CurrentDomain.ProcessExit += (_, _) => Unload();
-                _processExitHooked = true;
-            }
-
-            Log($"Loaded {_translations.Count} Simplified Chinese strings and installed LStrings provider.");
-        }
-        catch (Exception exception)
-        {
-            Log($"Failed to enable localization: {exception}", isError: true);
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static bool IsKsaLoaded() => KsaProgram.IsLoaded;
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static long GetFrameNumber()
-    {
-        try
-        {
-            FieldInfo? frameField = typeof(KsaProgram).GetField("FrameNumber", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
-            object? value = frameField?.GetValue(null);
-            return value is null ? -1 : Convert.ToInt64(value, CultureInfo.InvariantCulture);
-        }
-        catch
-        {
-            return -1;
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void WaitForKsaLoaded()
-    {
-        // Background thread: wait indefinitely while the user is in the start system selection dialog.
-        while (!IsKsaLoaded())
-        {
-            Thread.Sleep(LoadedWaitIntervalMs);
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void WaitForLiveFrames(long targetFrames)
-    {
-        int elapsed = 0;
-        bool loggedStall = false;
-        while (true)
-        {
-            long frame = GetFrameNumber();
-            if (frame >= targetFrames)
-            {
-                Log($"Render loop active (FrameNumber={frame}).");
-                return;
-            }
-
-            if (!loggedStall && elapsed >= 5_000)
-            {
-                Log($"Still waiting for live render frames (FrameNumber={frame} after {elapsed} ms)...");
-                loggedStall = true;
-            }
-
-            Thread.Sleep(LoadedWaitIntervalMs);
-            elapsed += LoadedWaitIntervalMs;
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void PrepareChineseFont(string modDir)
-    {
-        try
-        {
-            string fontPath = Path.Combine(modDir, $"{ChineseFontName}.ttf");
-            if (!File.Exists(fontPath))
-            {
-                throw new FileNotFoundException("The Simplified Chinese font was not found.", fontPath);
-            }
-
-            FieldInfo fontFilesField = typeof(KsaFontManager).GetField("_fontFiles", BindingFlags.NonPublic | BindingFlags.Static)
-                ?? throw new MissingFieldException(typeof(KsaFontManager).FullName, "_fontFiles");
-            string[] fontFiles = (string[]?)fontFilesField.GetValue(null)
-                ?? throw new InvalidOperationException("KSA's font manager has not been initialized.");
-
-            int beforeCount = fontFiles.Length;
-            if (!fontFiles.Any(path => string.Equals(
-                Path.GetFileNameWithoutExtension(path),
-                ChineseFontName,
-                StringComparison.OrdinalIgnoreCase)))
-            {
-                fontFiles = fontFiles.Append(fontPath).ToArray();
-                fontFilesField.SetValue(null, fontFiles);
-            }
-            Log($"FontManager._fontFiles count: {beforeCount} -> {fontFiles.Length}.");
-
-            bool listedInCombo = IsFontListedInCombo(ChineseFontName);
-            Log($"FontManager.FontFiles contains '{ChineseFontName}': {listedInCombo}.");
-            if (!listedInCombo)
-            {
-                KsaFontManager.RegisterFont(fontPath);
-                Log($"Called FontManager.RegisterFont('{fontPath}').");
-            }
-
-            long beforeFrame = GetFrameNumber();
-            KsaGameSettings.Current.Interface.FontName = ChineseFontName;
-            KsaProgram.ScheduleFontRebuild();
-            Log($"Set FontName='{ChineseFontName}' and scheduled font rebuild at FrameNumber={beforeFrame}.");
-        }
-        catch (Exception exception)
-        {
-            UseFallbackFont($"Failed to prepare the Chinese font: {exception}");
-        }
-    }
-
-    private static bool IsFontListedInCombo(string fontName)
-    {
-        FieldInfo? uiFontFilesField = typeof(KsaFontManager).GetField("FontFiles", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
-        if (uiFontFilesField?.GetValue(null) is not IEnumerable list)
-        {
-            return false;
-        }
-
-        foreach (object? item in list)
-        {
-            if (item is null)
-            {
-                continue;
-            }
-
-            Type itemType = item.GetType();
-            string? nameValue = itemType.GetMethod("GetName", BindingFlags.Public | BindingFlags.Instance)?.Invoke(item, null)?.ToString();
-            string? keyValue = itemType.GetMethod("GetKey", BindingFlags.Public | BindingFlags.Instance)?.Invoke(item, null)?.ToString();
-            string? fallbackValue = item.ToString();
-
-            if (string.Equals(nameValue, fontName, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(keyValue, fontName, StringComparison.OrdinalIgnoreCase)
-                || string.Equals(fallbackValue, fontName, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void VerifyFontRebuild()
-    {
-        try
-        {
-            FieldInfo? rebuildField = typeof(KsaProgram).GetField("_rebuildFontNeeded", BindingFlags.NonPublic | BindingFlags.Static);
-            int elapsed = 0;
-            bool rebuildPending = true;
-            while (elapsed < FontRebuildWaitTimeoutMs)
-            {
-                rebuildPending = rebuildField?.GetValue(null) is bool flag && flag;
-                if (!rebuildPending)
-                {
-                    break;
-                }
-
-                Thread.Sleep(PollIntervalMs);
-                elapsed += PollIntervalMs;
-            }
-
-            // Allow one extra frame window for ImGui atlas upload after flag clears.
-            Thread.Sleep(150);
-
-            rebuildPending = rebuildField?.GetValue(null) is bool pendingFlag && pendingFlag;
-            Log($"Font rebuild status: rebuildPending={rebuildPending}, FrameNumber={GetFrameNumber()}, elapsed={elapsed} ms");
-            Log($"FontManager.Fonts keys: [{string.Join(", ", GetLoadedFontKeys())}]");
-            if (!IsFontLoaded(ChineseFontName))
-            {
-                UseFallbackFont("KSA returned an empty pointer for the Chinese font.");
-                return;
-            }
-
-            Log($"Activated font '{ChineseFontName}'.");
-        }
-        catch (Exception exception)
-        {
-            UseFallbackFont($"Chinese font verification failed: {exception}");
-        }
-    }
-
-    private static IEnumerable<string> GetLoadedFontKeys()
-    {
-        FieldInfo? fontsField = typeof(KsaFontManager).GetField("Fonts", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
-        if (fontsField?.GetValue(null) is not IDictionary fonts)
-        {
-            return Array.Empty<string>();
-        }
-
-        var keys = new List<string>();
-        foreach (object? key in fonts.Keys)
-        {
-            if (key is not null)
-            {
-                keys.Add(key.ToString() ?? string.Empty);
-            }
-        }
-        return keys;
-    }
-
-    private static bool IsFontLoaded(string fontName)
-    {
-        FieldInfo fontsField = typeof(KsaFontManager).GetField("Fonts", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
-            ?? throw new MissingFieldException(typeof(KsaFontManager).FullName, "Fonts");
-        var fonts = (IDictionary?)fontsField.GetValue(null)
-            ?? throw new InvalidOperationException("KSA's font dictionary is unavailable.");
-
-        object? font = fonts[fontName];
-        if (font is null)
-        {
-            return false;
-        }
-
-        MethodInfo isNullMethod = font.GetType().GetMethod("IsNull", BindingFlags.Public | BindingFlags.Instance)
-            ?? throw new MissingMethodException(font.GetType().FullName, "IsNull");
-        return !(bool)isNullMethod.Invoke(font, null)!;
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void UseFallbackFont(string reason)
-    {
-        try
-        {
-            KsaGameSettings.Current.Interface.FontName = FallbackFontName;
-            KsaProgram.ScheduleFontRebuild();
-        }
-        catch (Exception fallbackException)
-        {
-            Log($"Failed to restore the fallback font: {fallbackException}", isError: true);
-        }
-
-        Log($"{reason} Falling back to '{FallbackFontName}'.", isError: true);
     }
 
     private static string GetModDirectory()

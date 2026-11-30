@@ -5,27 +5,26 @@
 本项目借鉴并致敬了面向 Windows 平台的 [GaiusCassiusLonginus/KSA-ZhHans](https://github.com/GaiusCassiusLonginus/KSA-ZhHans)（MIT License），并针对原生 Linux 版 KSA 与最新游戏本地化语言表做了完整适配与重写：
 
 > [!IMPORTANT]
-> 这不是全界面汉化。KSA `v2026.11.25.5949` 仅将部分界面接入了本地化系统（`en-US.resx` 中导出 **144 条**，`KSA.dll` 的 `KSA.LStrings` 中实际定义 **389 条**）。本项目已翻译全部 **389 条**可本地化文本；未接入 `LStrings` 的硬编码界面文字（如顶部菜单栏、欢迎弹窗等）仍为英文。
+> 本 Mod 已覆盖 `KSA v2026.11.25.5949` 的全部 **389 条** `KSA.LStrings` 本地化文本，并通过 `Lib.Harmony 2.4.3` 运行时 IL 注入补充翻译游戏内 **500+ 条**硬编码 ImGui 界面文本（启动配置、欢迎弹窗、暂停菜单、设置面板说明、星图控制、转移规划器、飞行器编辑器、生命维持等）。极少数实时动态拼接的调试文本或未来版本新增英文将在后续迭代中持续补全。
 
 ## 兼容性
 
 | 项目 | 版本 / 说明 |
 | --- | --- |
 | KSA | `v2026.11.25.5949`（Linux x86_64 原生版） |
-| 注入方式 | `.NET 10 DOTNET_STARTUP_HOOKS` / `KSA.runtimeconfig.json`（无需 Windows 版 StarMap） |
+| 注入方式 | `.NET 10 DOTNET_STARTUP_HOOKS` / `KSA.runtimeconfig.json` + `Lib.Harmony 2.4.3` |
 | 目标框架 | `.NET 10.0` |
-| Mod 版本 | `0.2.0-linux.2` |
+| Mod 版本 | `0.3.0-linux.1` |
 
 ## 特性与 Linux 适配说明
 
 1. **零 StarMap、零修改游戏二进制文件**：
-   `StarMap` 目前仅提供 Windows 发行版（`StarMap.exe`）。由于 Linux 版 KSA 基于 .NET 10 运行且支持 Startup Hooks，本项目直接加载 `KSA-ZhHans.Loader.dll`，不修改 `KSA.dll`、游戏原始资源或存档。
-2. **完整翻译 389 条 `KSA.LStrings` 文本**：
-   - 包含官方 `en-US.resx` 已导出的 144 条，以及 `KSA.dll` 中未导出到 `en-US.resx` 的另外 245 条文本。
-   - 已覆盖 **Settings（设置）窗口全部选项卡**、**航天器编辑器部件设置与撤销历史**、各类状态提示（`Alert*`）、飞行计算机提示（`FlightComputerTooltip*`）、生命保障与任务规划（`LifeSupportTooltip*`、`TransferPlanner*`）、乘员时钟（`CrewClock*`）、发射检查（`LaunchMenu*`、`LaunchCheck*`）与存档提示（`SaveTooltip*`）。
-3. **自动激活语言提供器与字体修复**：
-   - 自动读取 `Languages/zh-CN.resx` 并安装 `Brutal.Localization.LStrings` 文本提供器（未命中键会回退到原有提供器）。
-   - 自动将 Mod 目录下的 `NotoSansSC-Regular.ttf` 补入 `FontManager._fontFiles` 与 `FontFiles`，切换字体并触发 `Program.ScheduleFontRebuild()`。
+   `StarMap` 目前仅提供 Windows 发行版（`StarMap.exe`）。由于 Linux 版 KSA 基于 .NET 10 运行且支持 Startup Hooks，本项目直接加载 `KSA-ZhHans.Loader.dll` 与同目录的 `0Harmony.dll`（MIT License），不修改 `KSA.dll`、游戏原始资源或存档。
+2. **双层汉化引擎（389 条 `LStrings` + Harmony 全界面 ImGui 拦截）**：
+   - **官方本地化层（`Languages/zh-CN.resx`）**：完整翻译官方 `en-US.resx` 已导出的 144 条与 `KSA.dll` 内置其余 245 条 `KSA.LStrings`，挂载于 `KSA.Languages.OnApplicationStart` 与 `KSA.ModLibrary.PrepareAll`。
+   - **Harmony ImGui 运行时层（`Languages/ui-zh-CN.json`）**：通过 `ImGui`、`ImDrawListExtensions.AddText`、`ImFontExtensions` 与 `KSA.StringTokenParser.Parse` 补全启动配置、欢迎弹窗、暂停菜单、设置页脚/提示、星图视图、轨道转移规划器、飞行器编辑器、生命维持等硬编码 UI；自动保留 ImGui `###id`/`##id` 以兼容窗口布局保存。
+3. **首帧（Frame-0）中文字体激活**：
+   - 主线程同步挂载 `KSA.FontManager.RegenerateFonts()` 前置/后置钩子，在渲染器初始化第 0 帧即向 `FontManager._fontFiles` 与 `FontFiles` 注册 `NotoSansSC-Regular.ttf` 并切换内存字体，彻底消除初始弹窗的方块字与主线程竞态。
    - 若字体指针校验失败，自动回退到 `JetBrainsMono-Regular` 防止界面崩溃。
 4. **子进程安全与清单开关**：
    - `StartupHook.Initialize()` 会检查入口程序集名称是否为 `KSA`，不会在 `Brutal.Monitor.Subprocess` 等子进程中误加载。

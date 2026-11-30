@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import struct
@@ -215,6 +216,11 @@ def main() -> int:
         help="Path to the translated zh-CN.resx file",
     )
     parser.add_argument(
+        "--ui-json",
+        default=os.path.join(project_root, "Languages", "ui-zh-CN.json"),
+        help="Path to the Harmony UI translation JSON file",
+    )
+    parser.add_argument(
         "--font",
         default=os.path.join(project_root, "NotoSansSC-Regular.ttf"),
         help="Path to the subset TTF font file",
@@ -223,6 +229,46 @@ def main() -> int:
 
     zh_entries = parse_resx(args.zh_resx)
     errors: list[str] = []
+
+    ui_values: list[tuple[str, str]] = []
+    if args.ui_json and os.path.exists(args.ui_json):
+        dup_keys: list[str] = []
+
+        def reject_dup_hook(pairs: list[tuple[str, object]]) -> dict[str, object]:
+            d: dict[str, object] = {}
+            for k, v in pairs:
+                if k in d:
+                    dup_keys.append(k)
+                d[k] = v
+            return d
+
+        with open(args.ui_json, encoding="utf-8") as f:
+            ui_data = json.load(f, object_pairs_hook=reject_dup_hook)
+
+        if dup_keys:
+            errors.append(f"{args.ui_json}: duplicate keys found: {dup_keys[:10]}")
+
+        for k, v in ui_data.get("exact", {}).items():
+            if not isinstance(v, str) or not v.strip():
+                errors.append(f"{args.ui_json}: exact key '{k}' has empty/non-string value")
+            else:
+                if "\u2082" in v:
+                    errors.append(f"{args.ui_json}: exact key '{k}' contains forbidden U+2082")
+                ui_values.append((f"exact:{k}", v))
+
+        for section in ("prefixes", "suffixes"):
+            for idx, pair in enumerate(ui_data.get(section, [])):
+                if not isinstance(pair, list) or len(pair) < 2 or not all(isinstance(x, str) for x in pair[:2]):
+                    errors.append(f"{args.ui_json}: {section}[{idx}] must be a 2-string array")
+                    continue
+                if not pair[0] or not pair[1]:
+                    errors.append(f"{args.ui_json}: {section}[{idx}] contains empty string")
+                    continue
+                if "\u2082" in pair[1]:
+                    errors.append(f"{args.ui_json}: {section}[{idx}] contains forbidden U+2082")
+                ui_values.append((f"{section}[{idx}]", pair[1]))
+    else:
+        errors.append(f"UI translation dictionary missing: {args.ui_json}")
 
     reference: dict[str, str] = {}
     if os.path.exists(args.en_resx):
@@ -283,6 +329,14 @@ def main() -> int:
             if ord(ch) not in cmap:
                 missing_chars.setdefault(ch, []).append(key)
 
+    for key, val in ui_values:
+        for ch in val:
+            if ord(ch) < 0x20:
+                continue
+            all_chars.add(ch)
+            if ord(ch) not in cmap:
+                missing_chars.setdefault(ch, []).append(key)
+
     if missing_chars:
         sample = ", ".join(
             f"{ch!r} (U+{ord(ch):04X}) in {keys[0]}"
@@ -298,7 +352,7 @@ def main() -> int:
         return 1
 
     print(
-        f"Validation PASSED: {len(zh_entries)} RESX entries, "
+        f"Validation PASSED: {len(zh_entries)} RESX entries, {len(ui_values)} UI JSON entries, "
         f"{len(all_chars)} unique characters all covered in {os.path.basename(args.font)}."
     )
     return 0

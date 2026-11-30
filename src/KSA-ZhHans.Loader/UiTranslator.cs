@@ -1,0 +1,265 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using System.Text.Json;
+using Brutal.ImGuiApi;
+
+namespace KSAZhHans.Loader
+{
+    internal static class UiTranslator
+    {
+        private static readonly ConcurrentDictionary<string, string> _compositeCache = new(StringComparer.Ordinal);
+        private const int MaxCompositeCacheEntries = 4096;
+
+        private static Dictionary<string, string> _exact = new(StringComparer.Ordinal);
+        private static (string From, string To)[] _prefixes = Array.Empty<(string, string)>();
+        private static (string From, string To)[] _suffixes = Array.Empty<(string, string)>();
+        private static volatile bool _loaded;
+
+        public static int ExactCount => _exact.Count;
+        public static int PrefixCount => _prefixes.Length;
+        public static int SuffixCount => _suffixes.Length;
+
+        public static void LoadFromFile(string jsonPath)
+        {
+            if (!File.Exists(jsonPath))
+            {
+                return;
+            }
+
+            using var stream = File.OpenRead(jsonPath);
+            using var doc = JsonDocument.Parse(stream);
+            JsonElement root = doc.RootElement;
+
+            var exact = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (root.TryGetProperty("exact", out JsonElement exactElem) && exactElem.ValueKind == JsonValueKind.Object)
+            {
+                foreach (JsonProperty prop in exactElem.EnumerateObject())
+                {
+                    if (prop.Value.ValueKind == JsonValueKind.String)
+                    {
+                        string? val = prop.Value.GetString();
+                        if (!string.IsNullOrEmpty(val))
+                        {
+                            exact[prop.Name] = val;
+                        }
+                    }
+                }
+            }
+
+            var prefixes = ReadPairArray(root, "prefixes");
+            var suffixes = ReadPairArray(root, "suffixes");
+
+            Array.Sort(prefixes, (a, b) => b.From.Length.CompareTo(a.From.Length));
+            Array.Sort(suffixes, (a, b) => b.From.Length.CompareTo(a.From.Length));
+
+            _exact = exact;
+            _prefixes = prefixes;
+            _suffixes = suffixes;
+            _compositeCache.Clear();
+            _loaded = true;
+        }
+
+        private static (string From, string To)[] ReadPairArray(JsonElement root, string propertyName)
+        {
+            if (!root.TryGetProperty(propertyName, out JsonElement elem) || elem.ValueKind != JsonValueKind.Array)
+            {
+                return Array.Empty<(string, string)>();
+            }
+
+            var list = new List<(string From, string To)>();
+            foreach (JsonElement item in elem.EnumerateArray())
+            {
+                if (item.ValueKind == JsonValueKind.Array && item.GetArrayLength() >= 2)
+                {
+                    string? from = item[0].GetString();
+                    string? to = item[1].GetString();
+                    if (!string.IsNullOrEmpty(from) && to != null)
+                    {
+                        list.Add((from, to));
+                    }
+                }
+            }
+
+            return list.ToArray();
+        }
+
+        public static void TranslateDisplay(ref ImString text)
+        {
+            if (!_loaded || text.IsNull() || text.IsEmpty)
+            {
+                return;
+            }
+
+            ReadOnlySpan<byte> span = text.AsSpan();
+            if (!MayContainAsciiLetter(span))
+            {
+                return;
+            }
+
+            string raw = text.ToString();
+            if (TryTranslateVisible(raw, out string translated))
+            {
+                text = translated;
+            }
+        }
+
+        public static void TranslateWidget(ref ImString label)
+        {
+            if (!_loaded || label.IsNull() || label.IsEmpty)
+            {
+                return;
+            }
+
+            ReadOnlySpan<byte> span = label.AsSpan();
+            if (!MayContainAsciiLetter(span))
+            {
+                return;
+            }
+
+            string raw = label.ToString();
+            int tripleIdx = raw.IndexOf("###", StringComparison.Ordinal);
+            if (tripleIdx >= 0)
+            {
+                if (tripleIdx == 0)
+                {
+                    return;
+                }
+
+                string visible = raw[..tripleIdx];
+                if (TryTranslateVisible(visible, out string translated))
+                {
+                    label = translated + raw[tripleIdx..];
+                }
+                return;
+            }
+
+            int doubleIdx = raw.IndexOf("##", StringComparison.Ordinal);
+            if (doubleIdx >= 0)
+            {
+                if (doubleIdx == 0)
+                {
+                    return;
+                }
+
+                string visible = raw[..doubleIdx];
+                if (TryTranslateVisible(visible, out string translated))
+                {
+                    label = translated + raw[doubleIdx..];
+                }
+                return;
+            }
+
+            if (TryTranslateVisible(raw, out string fullTranslated))
+            {
+                // Preserve exact Dear ImGui widget/window ID when no explicit ##/### suffix existed.
+                label = fullTranslated + "###" + raw;
+            }
+        }
+
+        public static void TranslateCalcTextSize(ref ImString text, bool hideTextAfterDoubleHash)
+        {
+            if (hideTextAfterDoubleHash)
+            {
+                TranslateWidget(ref text);
+            }
+            else
+            {
+                TranslateDisplay(ref text);
+            }
+        }
+
+        public static string TranslateManaged(string text)
+        {
+            if (!_loaded || string.IsNullOrEmpty(text))
+            {
+                return text;
+            }
+
+            return TryTranslateVisible(text, out string translated) ? translated : text;
+        }
+
+        public static bool TryTranslateVisible(string raw, out string translated)
+        {
+            if (_exact.TryGetValue(raw, out translated!))
+            {
+                return true;
+            }
+
+            if (_compositeCache.TryGetValue(raw, out translated!))
+            {
+                return true;
+            }
+
+            string working = raw;
+            bool changed = false;
+
+            for (int i = 0; i < _prefixes.Length; i++)
+            {
+                var (from, to) = _prefixes[i];
+                if (working.StartsWith(from, StringComparison.Ordinal))
+                {
+                    string rest = working[from.Length..];
+                    rest = ApplySuffix(rest);
+                    working = to + rest;
+                    changed = true;
+                    break;
+                }
+            }
+
+            if (!changed)
+            {
+                string suffixed = ApplySuffix(working);
+                if (!ReferenceEquals(suffixed, working))
+                {
+                    working = suffixed;
+                    changed = true;
+                }
+            }
+
+            if (!changed)
+            {
+                translated = raw;
+                return false;
+            }
+
+            if (_compositeCache.Count < MaxCompositeCacheEntries)
+            {
+                _compositeCache.TryAdd(raw, working);
+            }
+
+            translated = working;
+            return true;
+        }
+
+        private static string ApplySuffix(string text)
+        {
+            for (int i = 0; i < _suffixes.Length; i++)
+            {
+                var (from, to) = _suffixes[i];
+                if (text.Length > from.Length && text.EndsWith(from, StringComparison.Ordinal))
+                {
+                    return text[..^from.Length] + to;
+                }
+            }
+
+            return text;
+        }
+
+        private static bool MayContainAsciiLetter(ReadOnlySpan<byte> utf8)
+        {
+            for (int i = 0; i < utf8.Length; i++)
+            {
+                byte b = utf8[i];
+                if ((uint)(b - 'A') <= ('Z' - 'A') || (uint)(b - 'a') <= ('z' - 'a'))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+}

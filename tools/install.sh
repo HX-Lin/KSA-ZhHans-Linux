@@ -40,10 +40,12 @@ done
 
 RUNTIME_FILES=(
     "KSA-ZhHans.Loader.dll"
+    "0Harmony.dll"
     "launch-ksa-zh.sh"
     "mod.toml"
     "Languages.xml"
     "Languages/zh-CN.resx"
+    "Languages/ui-zh-CN.json"
     "NotoSansSC-Regular.ttf"
     "README.md"
     "CHANGELOG.md"

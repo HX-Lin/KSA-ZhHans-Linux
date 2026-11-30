@@ -36,11 +36,19 @@ echo "Building KSA-ZhHans.Loader (${CONFIGURATION}) using ${DOTNET_BIN}..."
     -p:KsaDir="${KSA_DIR}" \
     --nologo
 
-BUILT_DLL="${PROJECT_ROOT}/src/KSA-ZhHans.Loader/bin/${CONFIGURATION}/net10.0/KSA-ZhHans.Loader.dll"
+BUILT_DIR="${PROJECT_ROOT}/src/KSA-ZhHans.Loader/bin/${CONFIGURATION}/net10.0"
+BUILT_DLL="${BUILT_DIR}/KSA-ZhHans.Loader.dll"
+HARMONY_DLL="${BUILT_DIR}/0Harmony.dll"
 if [[ ! -f "${BUILT_DLL}" ]]; then
     echo "Error: expected build output not found: ${BUILT_DLL}" >&2
     exit 1
 fi
+if [[ ! -f "${HARMONY_DLL}" ]]; then
+    echo "Error: expected Harmony runtime DLL not found: ${HARMONY_DLL}" >&2
+    exit 1
+fi
 
 cp -f "${BUILT_DLL}" "${PROJECT_ROOT}/KSA-ZhHans.Loader.dll"
+cp -f "${HARMONY_DLL}" "${PROJECT_ROOT}/0Harmony.dll"
 echo "Copied loader to: ${PROJECT_ROOT}/KSA-ZhHans.Loader.dll"
+echo "Copied Harmony to: ${PROJECT_ROOT}/0Harmony.dll"

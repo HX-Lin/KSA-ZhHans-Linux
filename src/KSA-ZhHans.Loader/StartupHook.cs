@@ -1,11 +1,15 @@
 using System;
+using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.Loader;
 using System.Threading;
 
 // .NET DOTNET_STARTUP_HOOKS / STARTUP_HOOKS requires StartupHook in the global namespace.
 internal static class StartupHook
 {
     private static int _started;
+    private static string? _modDirectory;
 
     public static void Initialize()
     {
@@ -19,17 +23,35 @@ internal static class StartupHook
             return;
         }
 
-        // Capture the real main thread ID synchronously before spawning the background worker.
-        int mainThreadId = Environment.CurrentManagedThreadId;
+        _modDirectory = Path.GetDirectoryName(typeof(StartupHook).Assembly.Location);
+        AssemblyLoadContext.Default.Resolving += ResolveSideBySideDependency;
 
-        // Start asynchronously so KSA.Program.Main runs immediately on the main thread
-        // and never blocks or resolves KSA/Brutal assemblies prematurely inside non-KSA child processes.
-        var worker = new Thread(() => RunLoader(mainThreadId))
+        int mainThreadId = Environment.CurrentManagedThreadId;
+        try
         {
-            IsBackground = true,
-            Name = "KSA-ZhHans.Loader",
-        };
-        worker.Start();
+            InitializeCore(mainThreadId);
+        }
+        catch (Exception exception)
+        {
+            Console.Error.WriteLine($"[KSA-ZhHans] Unhandled startup hook error: {exception}");
+        }
+    }
+
+    private static Assembly? ResolveSideBySideDependency(AssemblyLoadContext context, AssemblyName assemblyName)
+    {
+        if (string.IsNullOrWhiteSpace(_modDirectory) || string.IsNullOrWhiteSpace(assemblyName.Name))
+        {
+            return null;
+        }
+
+        string candidate = Path.Combine(_modDirectory, assemblyName.Name + ".dll");
+        return File.Exists(candidate) ? context.LoadFromAssemblyPath(candidate) : null;
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void InitializeCore(int mainThreadId)
+    {
+        KSAZhHans.Loader.KsaZhHansEntry.InitializeOnStartup(mainThreadId);
     }
 
     private static bool IsKsaProcess()
@@ -42,17 +64,5 @@ internal static class StartupHook
 
         string friendlyName = AppDomain.CurrentDomain.FriendlyName;
         return string.Equals(friendlyName, "KSA", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static void RunLoader(int expectedMainThreadId)
-    {
-        try
-        {
-            KSAZhHans.Loader.KsaZhHansEntry.Run(expectedMainThreadId);
-        }
-        catch (Exception exception)
-        {
-            Console.Error.WriteLine($"[KSA-ZhHans] Unhandled loader error: {exception}");
-        }
     }
 }
