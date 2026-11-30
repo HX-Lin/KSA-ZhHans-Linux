@@ -193,37 +193,34 @@ namespace KSAZhHans.Loader
                 return true;
             }
 
-            string working = raw;
-            bool changed = false;
-
-            for (int i = 0; i < _prefixes.Length; i++)
+            int lead = 0;
+            while (lead < raw.Length && raw[lead] == ' ')
             {
-                var (from, to) = _prefixes[i];
-                if (working.StartsWith(from, StringComparison.Ordinal))
-                {
-                    string rest = working[from.Length..];
-                    rest = ApplySuffix(rest);
-                    working = to + rest;
-                    changed = true;
-                    break;
-                }
+                lead++;
             }
 
-            if (!changed)
+            int trail = 0;
+            while (trail < raw.Length - lead && raw[raw.Length - 1 - trail] == ' ')
             {
-                string suffixed = ApplySuffix(working);
-                if (!ReferenceEquals(suffixed, working))
-                {
-                    working = suffixed;
-                    changed = true;
-                }
+                trail++;
             }
 
-            if (!changed)
+            if (lead + trail >= raw.Length)
             {
                 translated = raw;
                 return false;
             }
+
+            string core = (lead > 0 || trail > 0) ? raw.Substring(lead, raw.Length - lead - trail) : raw;
+            if (!TryTranslateUnpadded(core, out string coreTranslated))
+            {
+                translated = raw;
+                return false;
+            }
+
+            string working = (lead > 0 || trail > 0)
+                ? string.Concat(raw.AsSpan(0, lead), coreTranslated, raw.AsSpan(raw.Length - trail))
+                : coreTranslated;
 
             if (_compositeCache.Count < MaxCompositeCacheEntries)
             {
@@ -232,6 +229,41 @@ namespace KSAZhHans.Loader
 
             translated = working;
             return true;
+        }
+
+        private static bool TryTranslateUnpadded(string text, out string translated)
+        {
+            if (_exact.TryGetValue(text, out translated!))
+            {
+                return true;
+            }
+
+            if (text.Length > 1 && text[^1] == ':' && _exact.TryGetValue(text[..^1], out string? baseTranslated))
+            {
+                translated = baseTranslated + "：";
+                return true;
+            }
+
+            for (int i = 0; i < _prefixes.Length; i++)
+            {
+                var (from, to) = _prefixes[i];
+                if (text.StartsWith(from, StringComparison.Ordinal))
+                {
+                    string rest = ApplySuffix(text[from.Length..]);
+                    translated = to + rest;
+                    return true;
+                }
+            }
+
+            string suffixed = ApplySuffix(text);
+            if (!ReferenceEquals(suffixed, text))
+            {
+                translated = suffixed;
+                return true;
+            }
+
+            translated = text;
+            return false;
         }
 
         private static string ApplySuffix(string text)

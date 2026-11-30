@@ -387,10 +387,11 @@ public sealed class LocalizationLoader
 
             if (IsFontLoaded(ChineseFontName))
             {
+                AliasAuxiliaryFonts();
                 if (!loader._fontActivatedLogged)
                 {
                     loader._fontActivatedLogged = true;
-                    Log($"Activated font '{ChineseFontName}' (Fonts keys: [{string.Join(", ", GetLoadedFontKeys())}]).");
+                    Log($"Activated font '{ChineseFontName}' and aliased auxiliary fonts (Fonts keys: [{string.Join(", ", GetLoadedFontKeys())}]).");
                 }
                 return;
             }
@@ -550,6 +551,33 @@ public sealed class LocalizationLoader
 
         MethodInfo? isNullMethod = font.GetType().GetMethod("IsNull", BindingFlags.Public | BindingFlags.Instance);
         return isNullMethod is not null && !(bool)isNullMethod.Invoke(font, null)!;
+    }
+
+    private static void AliasAuxiliaryFonts()
+    {
+        FieldInfo? fontsField = typeof(KsaFontManager).GetField("Fonts", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+        if (fontsField?.GetValue(null) is not IDictionary fonts)
+        {
+            return;
+        }
+
+        object? chineseFont = fonts[ChineseFontName];
+        if (chineseFont is null)
+        {
+            return;
+        }
+
+        foreach (string alias in new[] { "MilSpec33558", "3270-Regular", "BrutalDefault" })
+        {
+            if (fonts.Contains(alias))
+            {
+                fonts[alias] = chineseFont;
+            }
+        }
+
+        Type? consoleStyleType = typeof(KsaProgram).Assembly.GetType("KSA.ConsoleStyle");
+        FieldInfo? fontCacheFrameField = consoleStyleType?.GetField("_fontCacheFrame", BindingFlags.NonPublic | BindingFlags.Static);
+        fontCacheFrameField?.SetValue(null, -1);
     }
 
     private static void InitLogFile(string modDir)

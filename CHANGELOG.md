@@ -2,6 +2,15 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.4.0-linux.1 - 2026-11-30
+
+- **覆盖所有未汉化文字来源（UTF-8 `u8` 字面量 + `EnumCollections` + 游戏数据名称 + 辅助字体别名）**：
+  - 修复原版本未提取 C# UTF-8 `u8`（`<PrivateImplementationDetails>`）字面量以及 `ImGuiHelper.DrawMenuItem` 前导 `"   "` 空格导致顶部菜单栏等文本漏翻的问题：`UiTranslator` 现自动剥离并保留前导/尾随空格与尾随冒号（如 `"   Frame Statistics"` -> `"   帧率统计"`、`"Battery Capacity:"` -> `"电池容量："`），并扩展 [ui-zh-CN.json](Languages/ui-zh-CN.json) 至 **1,407 条**规则（1,317 条精确匹配 + 58 条前缀 + 32 条后缀）。
+  - 完整补充 `KSA.Program` 顶部菜单栏（`File` / `Editor` / `Universe` / `View` / `Debug` / `Lighting` / `Gauge UI` / 统计面板）、`ConfigOnStartPopup`（选择星系、游戏模式、辐射、生命维持、纹理/阴影设置）、全部 110 项 `InputActions` 控制按键名称与画质/相机/单位下拉选项（`KSA.EnumCollections`），以及飞行器/部件右键菜单、降落伞/航电/太阳能板/固推/对接/生命维持/花名册/kFS IDE 等界面文本。
+  - 同步在渲染层为官方 XML 数据（6 套星系名称、28 个部件名称、编辑器部件分类标签、太阳系主要天体及邻近恒星名称）提供无侵入中文翻译，仍不改动游戏 `Content/Core/` 或二进制文件。
+  - 修复 `KSA.ConsoleStyle` 强制使用 `MilSpec33558` / `3270-Regular` 等辅助字体导致部分标签或导航栏无法显示汉字的问题：`RegenerateFontsPostfix` 现将 `MilSpec33558`、`3270-Regular` 与 `BrutalDefault` 别名为 `NotoSansSC-Regular` 并重置 `ConsoleStyle._fontCacheFrame`。
+- 同步升级 `NotoSansSC-Regular.ttf` 字符子集与发布版本至 `0.4.0-linux.1`（注：`Gauges.xml` 仪表盘 16 字节着色的硬件像素字体标签暂保持原版英文）。
+
 ## 0.3.0-linux.1 - 2026-11-30
 
 - **新增基于 `Lib.Harmony 2.4.3` 的全界面汉化（`Languages/ui-zh-CN.json`）**：
