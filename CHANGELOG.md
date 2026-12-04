@@ -2,6 +2,14 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.6.3-linux.1 - 2026-12-04
+
+- **实现游戏内全部 `Core*` 标识 100% 全覆盖翻译（[ui-zh-CN.json](Languages/ui-zh-CN.json) 扩充至 3,072 条规则）**：
+  - 扫描全部 `Content/Core/*.xml`，补全其余 **644 条** `Core*` 基础标识，涵盖 `CoreCommand*`、`CoreCoupling*`、`CoreElectrical*`、`CoreFairing*`、`CoreFuelTank*`、`CoreIVAProp*`、`CoreIVASpace*`、`CoreLanding*`、`CoreLaunchPad*`、`CoreLifeSupport*`、`CorePassage*`、`CorePropulsion*`、`CoreServiceModule*`、`CoreStructural*`、`CoreSurfaces*`、`CoreThermal*`、`CoreUtility*` 下的全部 `SubPart`、静态建筑/发射台（`CoreLaunchPadA_Prefab_LaunchPadA` 等）、IVA 座椅（`IVASeat`/`EVADoor`）及 `Core_Misc_ShrapnelA..D`。
+- **增强 `UiTranslator` 编号实例、资源后缀与引擎树节点匹配（[UiTranslator.cs](src/KSA-ZhHans.Loader/UiTranslator.cs)）**：
+  - 支持带尾部数字编号的 `SubPart.Key`（如 `CoreCommandA_Subpart_MediumCapsuleCrewDoorA1` -> `中型指令舱乘员舱门 A #1`）与 `_Model` / `_Anim` 后缀（`模型` / `动画`）。
+  - 支持 `KSA.Vehicle` 引擎与推力器树形节点的 `"<InstanceId>: <DisplayName>/<TemplateId>"` 格式拆分翻译。
+
 ## 0.6.2-linux.1 - 2026-12-04
 
 - **补全全部 274 个内置 `PartTemplate` 部件 ID 翻译（[ui-zh-CN.json](Languages/ui-zh-CN.json) 扩充至 2,428 条规则）**：

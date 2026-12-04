@@ -306,6 +306,29 @@ namespace KSAZhHans.Loader
                 }
             }
 
+            if (text.StartsWith("Core", StringComparison.Ordinal) && TryTranslateCoreId(text, out translated))
+            {
+                return true;
+            }
+
+            int colonSpace = text.IndexOf(": ", StringComparison.Ordinal);
+            if (colonSpace > 0 && IsAllDigits(text.AsSpan(0, colonSpace)))
+            {
+                int slash = text.IndexOf('/', colonSpace + 2);
+                if (slash > colonSpace + 2 && slash < text.Length - 1)
+                {
+                    string left = text.Substring(colonSpace + 2, slash - (colonSpace + 2));
+                    string right = text[(slash + 1)..];
+                    bool leftChanged = TryTranslateCoreOrExact(left, out string leftTr);
+                    bool rightChanged = TryTranslateCoreOrExact(right, out string rightTr);
+                    if (leftChanged || rightChanged)
+                    {
+                        translated = $"{text[..colonSpace]}: {leftTr}/{rightTr}";
+                        return true;
+                    }
+                }
+            }
+
             for (int i = 0; i < _prefixes.Length; i++)
             {
                 var (from, to) = _prefixes[i];
@@ -375,6 +398,88 @@ namespace KSAZhHans.Loader
             }
 
             return current;
+        }
+
+        private static bool TryTranslateCoreOrExact(string text, out string translated)
+        {
+            if (_exact.TryGetValue(text, out translated!))
+            {
+                return true;
+            }
+
+            if (text.Length >= 2 && _exactIgnoreCase.TryGetValue(text, out translated!))
+            {
+                return true;
+            }
+
+            if (text.StartsWith("Core", StringComparison.Ordinal) && TryTranslateCoreId(text, out translated))
+            {
+                return true;
+            }
+
+            translated = text;
+            return false;
+        }
+
+        private static bool TryTranslateCoreId(string text, out string translated)
+        {
+            string coreBase = text;
+            string extraSuffix = string.Empty;
+            if (coreBase.EndsWith("_Model", StringComparison.Ordinal))
+            {
+                coreBase = coreBase[..^6];
+                extraSuffix = " 模型";
+            }
+            else if (coreBase.EndsWith("_Anim", StringComparison.Ordinal))
+            {
+                coreBase = coreBase[..^5];
+                extraSuffix = " 动画";
+            }
+
+            if (extraSuffix.Length > 0 && _exact.TryGetValue(coreBase, out string? baseTr))
+            {
+                translated = baseTr + extraSuffix;
+                return true;
+            }
+
+            int digitStart = coreBase.Length;
+            while (digitStart > 0 && coreBase[digitStart - 1] >= '0' && coreBase[digitStart - 1] <= '9')
+            {
+                digitStart--;
+            }
+
+            if (digitStart > 0 && digitStart < coreBase.Length)
+            {
+                string stem = coreBase[..digitStart];
+                string num = coreBase[digitStart..];
+                if (_exact.TryGetValue(stem, out string? stemTr))
+                {
+                    translated = $"{stemTr} #{num}{extraSuffix}";
+                    return true;
+                }
+            }
+
+            translated = text;
+            return false;
+        }
+
+        private static bool IsAllDigits(ReadOnlySpan<char> span)
+        {
+            if (span.IsEmpty)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < span.Length; i++)
+            {
+                char c = span[i];
+                if (c < '0' || c > '9')
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static bool IsFractionToken(ReadOnlySpan<char> span)
