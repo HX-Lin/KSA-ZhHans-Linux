@@ -5,7 +5,7 @@
 本项目借鉴并致敬了面向 Windows 平台的 [GaiusCassiusLonginus/KSA-ZhHans](https://github.com/GaiusCassiusLonginus/KSA-ZhHans)（MIT License），并针对原生 Linux 版 KSA 与最新游戏本地化语言表做了完整适配与重写：
 
 > [!IMPORTANT]
-> 本 Mod 已覆盖 `KSA v2026.11.25.5949` 的全部 **389 条** `KSA.LStrings` 本地化文本，并通过 `Lib.Harmony 2.4.3` 运行时 IL 注入补充翻译游戏内 **2,040+ 条**界面与数据词条（完整覆盖飞行 HUD `Gauges.xml` 仪表盘与提示、设置导航栏与全部全大写标题、编辑器部件分类、顶部菜单栏、星系/天体/恒星信息面板、推进剂/反应/材料/降落伞/大气/固体药柱 XML 描述以及调校/性能窗口），全程零修改游戏二进制或 `Content/Core` 资源。
+> 本 Mod 已覆盖 `KSA v2026.11.25.5949` 的全部 **389 条** `KSA.LStrings` 本地化文本，并通过 `Lib.Harmony 2.4.3` 运行时 IL 注入补充翻译游戏内 **2,120+ 条**界面与数据词条（完整覆盖启动配置界面、欢迎弹窗、系统窗口标题栏“小猫航空局”、飞行 HUD `Gauges.xml` 仪表盘与提示、设置导航栏与全部全大写标题、编辑器部件分类、顶部菜单栏、星系/天体/恒星信息面板、推进剂/反应/材料/降落伞/大气/固体药柱 XML 描述以及调校/性能窗口），全程零修改游戏二进制或 `Content/Core` 资源。
 
 ## 兼容性
 
@@ -14,7 +14,7 @@
 | KSA | `v2026.11.25.5949`（Linux x86_64 原生版） |
 | 注入方式 | `.NET 10 DOTNET_STARTUP_HOOKS` / `KSA.runtimeconfig.json` + `Lib.Harmony 2.4.3` |
 | 目标框架 | `.NET 10.0` |
-| Mod 版本 | `0.6.0-linux.1` |
+| Mod 版本 | `0.6.1-linux.1` |
 
 ## 特性与 Linux 适配说明
 

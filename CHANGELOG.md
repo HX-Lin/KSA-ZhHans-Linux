@@ -2,6 +2,17 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.6.1-linux.1 - 2026-12-04
+
+- **修复欢迎弹窗（`WelcomePopup`）“确定”按钮无法点击的 Bug**：
+  - 排查确认在 `2560×1440` 分辨率与多视口开启（`AllowMultipleWindows=true`）下，`WelcomePopup` 底部的“确定”按钮（`1525..1577, 1141..1169`）落入后绘制的 `AutopilotSettings` `GaugeCanvas`（`1498..2534, 1094..1414`）矩形区域内，且 `ConsoleStyle.BeginModalCore` 未将模态窗口固定至主视口（`MainViewport`），导致右下角 HUD 仪表窗口拦截鼠标悬停与点击，而上方的“总是显示”复选框不受影响。
+  - 在 `ImGuiPatches` 与 `LocalizationLoader` 中：为 `ImGui.BeginPopupModal` 注入主视口固定（`ImGui.SetNextWindowViewport(MainViewport.ID)`），并在 `KSA.Popup.AnyOpen` 为 `true` 时为 `KSA.GaugeCanvas.OnDrawUi` 的 `ImGui.Begin(title, ImGuiWindowFlags)` 临时附加 `ImGuiWindowFlags.NoMouseInputs`（通过 `Finalizer` 确保异常安全复位），同时在 `WelcomePopup.OnDrawUi` 首帧输出一次诊断日志以便验证。
+- **补充 `ConfigOnStartPopup` 及全程序集有符号基元 `u8` 字面量翻译（[ui-zh-CN.json](Languages/ui-zh-CN.json) 扩充至 2,123 条规则）**：
+  - 修复此前仅扫描无符号原始类型遗漏的 1–8 字节 C# `u8` 字符串（`Int64`/`Int32`/`Int16`/`SByte`），补全启动配置界面的 **`Vessels`（飞行器）**、**`Terrain`（地形）**、**`Shadows`（阴影）**、**`Casters`（投射源）**、**`Enabled`（已启用）**，以及 `Staging`、`Delta-V`、`Outward`、`Arm`、`Un-reef`、`Battery`、`Stored`、`Volume`、`Sunrise`、`Azimuth`、`Gravity`、`Density`、`Running` 等 70 条界面短标签。
+- **全面将“Kitten Space Agency”汉化为“小猫航空局”**：
+  - 更新欢迎弹窗正文与启动按钮（`启动小猫航空局`），并在 [ui-zh-CN.json](Languages/ui-zh-CN.json) 新增精确与 `replaces` 规则。
+  - 新增 `Brutal.GlfwApi.GlfwWindow.set_Title` / `Glfw.CreateWindow` / 主窗口初始化钩子，将游戏窗口标题栏替换为`小猫航空局 (KSA)`，同时严格保持 `KSA.Constants.DocumentsFolderPath` 等文件系统路径不变。
+
 ## 0.6.0-linux.1 - 2026-12-04
 
 - **全面覆盖飞行 HUD 仪表盘、全大写标题/导航栏/分类按钮与全部核心 XML 数据（[ui-zh-CN.json](Languages/ui-zh-CN.json) 扩充至 2,048 条规则）**：

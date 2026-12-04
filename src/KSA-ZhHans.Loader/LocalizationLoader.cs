@@ -8,6 +8,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using Brutal.ImGuiApi;
 using Brutal.Localization;
 using Brutal.Localization.ResX;
 using HarmonyLib;
@@ -50,10 +51,15 @@ public sealed class LocalizationLoader
     private int _localizationHooked;
     private int _imguiHooked;
     private int _ksaHooked;
+    private int _glfwHooked;
     private bool _initialFontApplied;
     private bool _fontActivatedLogged;
     private bool _fallbackTriggered;
     private bool _processExitHooked;
+    private bool _welcomeDiagLogged;
+    private bool _windowTitleApplied;
+    private Func<bool>? _isAnyPopupOpen;
+    private FieldInfo? _popupActiveField;
 
     public void Start(int mainThreadId = 0)
     {
@@ -183,6 +189,13 @@ public sealed class LocalizationLoader
                 }
                 break;
 
+            case "Brutal.Glfw":
+                if (Interlocked.Exchange(ref _glfwHooked, 1) == 0 && _harmony is not null)
+                {
+                    ApplyGlfwHooks(_harmony, assembly);
+                }
+                break;
+
             case "KSA":
                 if (Interlocked.Exchange(ref _ksaHooked, 1) == 0 && _harmony is not null)
                 {
@@ -232,8 +245,37 @@ public sealed class LocalizationLoader
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void ApplyGlfwHooks(Harmony harmony, Assembly glfwAssembly)
+    {
+        Type? windowType = glfwAssembly.GetType("Brutal.GlfwApi.GlfwWindow");
+        MethodInfo? setTitle = windowType?.GetProperty("Title", BindingFlags.Public | BindingFlags.Instance)?.GetSetMethod(true);
+        PatchMethod(
+            harmony,
+            setTitle,
+            prefix: nameof(GlfwWindowSetTitlePrefix),
+            label: "Brutal.GlfwApi.GlfwWindow.set_Title");
+
+        Type? glfwType = glfwAssembly.GetType("Brutal.GlfwApi.Glfw");
+        MethodInfo? createWindow = glfwType?.GetMethods(BindingFlags.Public | BindingFlags.Static)
+            .FirstOrDefault(m => m.Name == "CreateWindow");
+        PatchMethod(
+            harmony,
+            createWindow,
+            postfix: nameof(GlfwCreateWindowPostfix),
+            label: "Brutal.GlfwApi.Glfw.CreateWindow");
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private void ApplyKsaHooks(Harmony harmony, Assembly ksaAssembly)
     {
+        Type? popupType = ksaAssembly.GetType("KSA.Popup");
+        _popupActiveField = popupType?.GetField("Active", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+        MethodInfo? anyOpenGetter = popupType?.GetProperty("AnyOpen", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)?.GetGetMethod(true);
+        if (anyOpenGetter is not null)
+        {
+            _isAnyPopupOpen = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), anyOpenGetter);
+        }
+
         PatchMethod(
             harmony,
             ksaAssembly.GetType("KSA.Languages")?.GetMethod("OnApplicationStart", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static),
@@ -258,6 +300,19 @@ public sealed class LocalizationLoader
             prefix: nameof(RegenerateFontsPrefix),
             postfix: nameof(RegenerateFontsPostfix),
             label: "KSA.FontManager.RegenerateFonts");
+
+        PatchMethod(
+            harmony,
+            ksaAssembly.GetType("KSA.GaugeCanvas")?.GetMethod("OnDrawUi", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance, Type.EmptyTypes),
+            prefix: nameof(GaugeCanvasOnDrawUiPrefix),
+            finalizer: nameof(GaugeCanvasOnDrawUiFinalizer),
+            label: "KSA.GaugeCanvas.OnDrawUi");
+
+        PatchMethod(
+            harmony,
+            ksaAssembly.GetType("KSA.WelcomePopup")?.GetMethod("OnDrawUi", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance, Type.EmptyTypes),
+            postfix: nameof(WelcomePopupOnDrawUiPostfix),
+            label: "KSA.WelcomePopup.OnDrawUi");
     }
 
     private static void PatchMethod(
@@ -265,6 +320,7 @@ public sealed class LocalizationLoader
         MethodInfo? target,
         string? prefix = null,
         string? postfix = null,
+        string? finalizer = null,
         string? label = null)
     {
         if (target is null)
@@ -277,12 +333,107 @@ public sealed class LocalizationLoader
         {
             HarmonyMethod? pre = prefix is null ? null : new HarmonyMethod(typeof(LocalizationLoader).GetMethod(prefix, BindingFlags.NonPublic | BindingFlags.Static)!);
             HarmonyMethod? post = postfix is null ? null : new HarmonyMethod(typeof(LocalizationLoader).GetMethod(postfix, BindingFlags.NonPublic | BindingFlags.Static)!);
-            harmony.Patch(target, prefix: pre, postfix: post);
+            HarmonyMethod? fin = finalizer is null ? null : new HarmonyMethod(typeof(LocalizationLoader).GetMethod(finalizer, BindingFlags.NonPublic | BindingFlags.Static)!);
+            harmony.Patch(target, prefix: pre, postfix: post, finalizer: fin);
             Log($"Patched {label ?? target.Name}.");
         }
         catch (Exception ex)
         {
             Log($"Failed to patch {label ?? target.Name}: {ex}", isError: true);
+        }
+    }
+
+    internal static string TranslateWindowTitle(string title)
+    {
+        if (string.IsNullOrEmpty(title))
+        {
+            return title;
+        }
+
+        string updated = title;
+        if (updated.Contains("Kitten Space Agency (KSA)", StringComparison.Ordinal))
+        {
+            updated = updated.Replace("Kitten Space Agency (KSA)", "小猫航空局 (KSA)", StringComparison.Ordinal);
+        }
+
+        if (updated.Contains("Kitten Space Agency", StringComparison.Ordinal))
+        {
+            updated = updated.Replace("Kitten Space Agency", "小猫航空局", StringComparison.Ordinal);
+        }
+
+        return updated;
+    }
+
+    private static void GlfwWindowSetTitlePrefix(ref string __0)
+    {
+        if (!string.IsNullOrEmpty(__0))
+        {
+            __0 = TranslateWindowTitle(__0);
+        }
+    }
+
+    private static void GlfwCreateWindowPostfix(object? __result)
+    {
+        ApplyWindowTitleToGlfwWindow(__result);
+    }
+
+    private static void ApplyWindowTitleToGlfwWindow(object? window)
+    {
+        if (window is null)
+        {
+            return;
+        }
+
+        try
+        {
+            PropertyInfo? titleProp = window.GetType().GetProperty("Title", BindingFlags.Public | BindingFlags.Instance);
+            if (titleProp?.GetValue(window) is string currentTitle)
+            {
+                string translated = TranslateWindowTitle(currentTitle);
+                if (!string.Equals(translated, currentTitle, StringComparison.Ordinal))
+                {
+                    titleProp.SetValue(window, translated);
+                    Log($"Updated OS window title: '{currentTitle}' -> '{translated}'.");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log($"Failed to update OS window title: {ex.Message}", isError: true);
+        }
+    }
+
+    private static void GaugeCanvasOnDrawUiPrefix()
+    {
+        LocalizationLoader? loader = _activeInstance;
+        ImGuiPatches.SuppressGaugeCanvasMouseInputs = loader?._isAnyPopupOpen?.Invoke() == true;
+    }
+
+    private static void GaugeCanvasOnDrawUiFinalizer()
+    {
+        ImGuiPatches.SuppressGaugeCanvasMouseInputs = false;
+    }
+
+    private static void WelcomePopupOnDrawUiPostfix(object __instance)
+    {
+        LocalizationLoader? loader = _activeInstance;
+        if (loader is null || loader._welcomeDiagLogged)
+        {
+            return;
+        }
+
+        loader._welcomeDiagLogged = true;
+        try
+        {
+            bool active = loader._popupActiveField?.GetValue(__instance) is bool b && b;
+            bool anyOpen = loader._isAnyPopupOpen?.Invoke() == true;
+            ImGuiViewportPtr vp = ImGui.GetMainViewport();
+            string vpInfo = vp.IsNull() ? "null" : $"pos=({vp.Pos.X:F0},{vp.Pos.Y:F0}) size=({vp.Size.X:F0},{vp.Size.Y:F0})";
+            Log($"WelcomePopup.OnDrawUi diag: Active={active}, Popup.AnyOpen={anyOpen}, MainViewport={vpInfo}");
+        }
+        catch (Exception ex)
+        {
+            Log($"WelcomePopup.OnDrawUi diag failed: {ex.Message}", isError: true);
         }
     }
 
@@ -354,6 +505,13 @@ public sealed class LocalizationLoader
             {
                 KsaFontManager.RegisterFont(fontPath);
                 Log($"Registered '{ChineseFontName}' into FontManager.FontFiles.");
+            }
+
+            if (!loader._windowTitleApplied)
+            {
+                loader._windowTitleApplied = true;
+                object? mainWindow = typeof(KsaProgram).GetMethod("GetWindow", BindingFlags.Public | BindingFlags.Static)?.Invoke(null, null);
+                ApplyWindowTitleToGlfwWindow(mainWindow);
             }
 
             if (!loader._initialFontApplied)
