@@ -2,6 +2,14 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.6.4-linux.1 - 2026-12-04
+
+- **彻底修复欢迎界面等弹窗停留在地球上方时“确定”按钮无法点击的 Bug**：
+  - **定位真实根因**：`KSA.Program.OnFrameHoveredOrbiters` 在对 3D 天体（如 `Earth`）做射线悬停检测并调用 `KSA.CursorTarget.Resolve()` 时，未检查 `Popup.AnyOpen`、模态弹窗或 `ImGui.GetIO().WantCaptureMouse`（不同于 `PartPicking.OnDrawUi`），导致鼠标悬停在位于地球上方的欢迎弹窗“确定”按钮时，`CursorTarget.Current` 仍被设为 `Earth`，使 `KSA.IOrbiter.OnDrawUi`（位于 `KSA.Universe.OnDrawUi` 中）在弹窗之上绘制 `Earth\nDouble click to focus camera\nShift + Click to set/unset target` 工具提示并抢占悬停与点击。
+  - **修复实现（`LocalizationLoader.cs`）**：新增 `KSA.CursorTarget.Resolve` 与 `KSA.Universe.OnDrawUi` 前置钩子，当存在打开的弹窗/模态框或 `ImGui.GetIO().WantCaptureMouse` 为 `true` 时抑制世界天体悬停目标解析并清空 `CursorTarget.Current`。
+- **汉化天体/飞行器 3D 悬停提示**：
+  - 在 `UiTranslator.ApplySuffix` 中支持同时翻译前缀主体词（如 `Earth` -> `地球`），并在 [ui-zh-CN.json](Languages/ui-zh-CN.json) 补充 `\nDouble click to focus camera\nShift + Click to set/unset target` -> `\n双击聚焦相机\nShift + 单击设置/取消目标`（总计 `3,073` 条规则）。
+
 ## 0.6.3-linux.1 - 2026-12-04
 
 - **实现游戏内全部 `Core*` 标识 100% 全覆盖翻译（[ui-zh-CN.json](Languages/ui-zh-CN.json) 扩充至 3,072 条规则）**：

@@ -373,7 +373,13 @@ namespace KSAZhHans.Loader
                 var (from, to) = _suffixes[i];
                 if (text.Length > from.Length && text.EndsWith(from, StringComparison.Ordinal))
                 {
-                    return text[..^from.Length] + to;
+                    string head = text[..^from.Length];
+                    if (_exact.TryGetValue(head, out string? headTr))
+                    {
+                        return headTr + to;
+                    }
+
+                    return head + to;
                 }
             }
 

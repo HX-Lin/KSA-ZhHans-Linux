@@ -9,6 +9,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using Brutal.ImGuiApi;
+using Brutal.ImGuiApi.Internal;
 using Brutal.Localization;
 using Brutal.Localization.ResX;
 using HarmonyLib;
@@ -59,6 +60,7 @@ public sealed class LocalizationLoader
     private bool _welcomeDiagLogged;
     private bool _windowTitleApplied;
     private Func<bool>? _isAnyPopupOpen;
+    private Action<KSA.ICursorTarget?>? _setCursorTargetCurrent;
     private FieldInfo? _popupActiveField;
 
     public void Start(int mainThreadId = 0)
@@ -276,6 +278,27 @@ public sealed class LocalizationLoader
             _isAnyPopupOpen = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), anyOpenGetter);
         }
 
+        MethodInfo? cursorTargetSetter = ksaAssembly.GetType("KSA.CursorTarget")
+            ?.GetProperty("Current", BindingFlags.Public | BindingFlags.Static)
+            ?.GetSetMethod(nonPublic: true);
+        if (cursorTargetSetter is not null)
+        {
+            _setCursorTargetCurrent = (Action<KSA.ICursorTarget?>)Delegate.CreateDelegate(typeof(Action<KSA.ICursorTarget?>), cursorTargetSetter);
+        }
+
+        PatchMethod(
+            harmony,
+            ksaAssembly.GetType("KSA.CursorTarget")?.GetMethod("Resolve", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static, Type.EmptyTypes),
+            prefix: nameof(CursorTargetResolvePrefix),
+            label: "KSA.CursorTarget.Resolve");
+
+        PatchMethod(
+            harmony,
+            ksaAssembly.GetType("KSA.Universe")?.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static)
+                .FirstOrDefault(m => m.Name == "OnDrawUi" && m.GetParameters().Length == 1),
+            prefix: nameof(UniverseOnDrawUiPrefix),
+            label: "KSA.Universe.OnDrawUi");
+
         PatchMethod(
             harmony,
             ksaAssembly.GetType("KSA.Languages")?.GetMethod("OnApplicationStart", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static),
@@ -400,6 +423,40 @@ public sealed class LocalizationLoader
         catch (Exception ex)
         {
             Log($"Failed to update OS window title: {ex.Message}", isError: true);
+        }
+    }
+
+    private static bool ShouldSuppressWorldCursorTarget()
+    {
+        if (_activeInstance?._isAnyPopupOpen?.Invoke() == true)
+        {
+            return true;
+        }
+
+        if (ImGui.GetCurrentContext().IsNull())
+        {
+            return false;
+        }
+
+        return !ImGui.Internal.GetTopMostPopupModal().IsNull() || ImGui.GetIO().WantCaptureMouse;
+    }
+
+    private static bool CursorTargetResolvePrefix()
+    {
+        if (ShouldSuppressWorldCursorTarget())
+        {
+            _activeInstance?._setCursorTargetCurrent?.Invoke(null);
+            return false;
+        }
+
+        return true;
+    }
+
+    private static void UniverseOnDrawUiPrefix()
+    {
+        if (ShouldSuppressWorldCursorTarget())
+        {
+            _activeInstance?._setCursorTargetCurrent?.Invoke(null);
         }
     }
 

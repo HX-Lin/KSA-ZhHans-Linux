@@ -3293,6 +3293,10 @@
         [
             " to change variant",
             " 切换变体"
+        ],
+        [
+            "\nDouble click to focus camera\nShift + Click to set/unset target",
+            "\n双击聚焦相机\nShift + 单击设置/取消目标"
         ]
     ],
     "replaces": [
