@@ -2,6 +2,14 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.6.0-linux.1 - 2026-12-04
+
+- **全面覆盖飞行 HUD 仪表盘、全大写标题/导航栏/分类按钮与全部核心 XML 数据（[ui-zh-CN.json](Languages/ui-zh-CN.json) 扩充至 2,048 条规则）**：
+  - **大小写不敏感精确回退（`UiTranslator.cs`）**：新增 `_exactIgnoreCase` 回退查找（含带冒号后缀），全面覆盖 KSA 经 `ToUpperInvariant()` 转换后送入 ImGui 的文本，包括 `Settings` 左侧导航栏（`DISPLAY`/`GRAPHICS`/`AUDIO`/`INTERFACE`/`CONTROLS`/`SIMULATION`/`CONSOLE`/`MODS`）、`ConsoleWidgets.RegionHeader` 区块标题、飞行器编辑器 16 个部件分类按钮（`FUEL TANKS`/`CAPSULES`/`ENGINES` 等）、天体窗口标题以及全大写属性名。
+  - **飞行 HUD 仪表盘（`Gauges.xml`）完整汉化**：确认 `Gauges.xml` 文本已由游戏通过 `GaugeCanvas.DrawFittedText` -> ImGui 渲染，补全全部 **88 个**驾驶舱仪表按钮/短标签（`IGNITE`/`SHUTDN`/`THROTTLE`/`PROGDE`/`RETRO`/`START BURN IN` 等）及 **113 条**仪表盘提示与面板标题。
+  - **天体与恒星面板（`KSA.Astronomical` / `Celestial` / `StellarBody`）**：补全 `SPHERE OF INFLUENCE`、`AXIAL TILT`、`HELIOSPHERE`、`CME RATE` 等全部字段。
+  - **核心 XML 数据与 18 个二级调试/调校窗口**：补全 `Reactions.xml`、`GrainGeometries.xml`、`Materials.xml`、`Atmospheres.xml`、`ParachuteAssets.xml`、`LifeSupport.xml`、`GroundClutter/_Materials.xml`、`TestContent.xml`、游戏模式/飞行状态/特殊按键，以及 `EngineDesigner`、`ChuteTuningWindow`、`KittenTuningWindow`、`ProfilerWindow`、`MeshDeformationEditor`、`GaugeHierarchy`/`Inspector` 等界面主要词条。
+
 ## 0.5.0-linux.1 - 2026-11-30
 
 - **彻底修复中文界面乱码与 `????` 缺失字形**：

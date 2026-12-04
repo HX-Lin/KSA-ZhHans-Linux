@@ -16,6 +16,7 @@ namespace KSAZhHans.Loader
         private const int MaxUtf8CacheEntries = 8192;
 
         private static Dictionary<string, string> _exact = new(StringComparer.Ordinal);
+        private static Dictionary<string, string> _exactIgnoreCase = new(StringComparer.OrdinalIgnoreCase);
         private static (string From, string To)[] _prefixes = Array.Empty<(string, string)>();
         private static (string From, string To)[] _suffixes = Array.Empty<(string, string)>();
         private static (string From, string To)[] _replaces = Array.Empty<(string, string)>();
@@ -38,6 +39,7 @@ namespace KSAZhHans.Loader
             JsonElement root = doc.RootElement;
 
             var exact = new Dictionary<string, string>(StringComparer.Ordinal);
+            var exactIgnoreCase = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var utf8Cache = new ConcurrentDictionary<string, byte[]>(StringComparer.Ordinal);
             if (root.TryGetProperty("exact", out JsonElement exactElem) && exactElem.ValueKind == JsonValueKind.Object)
             {
@@ -49,6 +51,10 @@ namespace KSAZhHans.Loader
                         if (!string.IsNullOrEmpty(val))
                         {
                             exact[prop.Name] = val;
+                            if (prop.Name.Length >= 2)
+                            {
+                                exactIgnoreCase.TryAdd(prop.Name, val);
+                            }
                             utf8Cache.TryAdd(val, Encoding.UTF8.GetBytes(val + "\0"));
                         }
                     }
@@ -64,6 +70,7 @@ namespace KSAZhHans.Loader
             Array.Sort(replaces, (a, b) => b.From.Length.CompareTo(a.From.Length));
 
             _exact = exact;
+            _exactIgnoreCase = exactIgnoreCase;
             _prefixes = prefixes;
             _suffixes = suffixes;
             _replaces = replaces;
@@ -271,10 +278,20 @@ namespace KSAZhHans.Loader
                 return true;
             }
 
-            if (text.Length > 1 && text[^1] == ':' && _exact.TryGetValue(text[..^1], out string? baseTranslated))
+            if (text.Length >= 2 && _exactIgnoreCase.TryGetValue(text, out translated!))
             {
-                translated = baseTranslated + "：";
                 return true;
+            }
+
+            if (text.Length > 1 && text[^1] == ':')
+            {
+                string withoutColon = text[..^1];
+                if (_exact.TryGetValue(withoutColon, out string? baseTranslated) ||
+                    (withoutColon.Length >= 2 && _exactIgnoreCase.TryGetValue(withoutColon, out baseTranslated)))
+                {
+                    translated = baseTranslated + "：";
+                    return true;
+                }
             }
 
             for (int i = 0; i < _prefixes.Length; i++)
