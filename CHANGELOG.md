@@ -2,6 +2,16 @@
 
 本项目采用语义化版本风格；预览 / 早期版本不保证直接兼容未来的 KSA 大版本更新。
 
+## 0.6.2-linux.1 - 2026-12-04
+
+- **补全全部 274 个内置 `PartTemplate` 部件 ID 翻译（[ui-zh-CN.json](Languages/ui-zh-CN.json) 扩充至 2,428 条规则）**：
+  - 完整覆盖 `Content/Core/*.xml` 中全部 **274 个**无 `DisplayName` 或使用原始 ID 展示的部件：`CoreFairing*`（37 个，整流罩/级间段/变径过渡段/鼻锥/固推前裙段）、`CorePropulsion*`（62 个，发动机/固体助推器/逃逸塔/各型喷口 RCS）、`CoreCommand*`（6 个，指令舱/着陆器/探测器核心）、`CoreCoupling*`（11 个，级间分离器/对接口）、`CoreElectrical*`（11 个，电池/太阳能板/燃料电池/照明灯）、`CoreFuelTank*`（38 个，液态/单组元/舱内/径向燃料箱）、`CoreStructural*`（79 个，结构面板/桁架/安装板/变径适配器/挂架）、`CoreThermal*`（9 个，隔热罩与整流壳）、`CoreUtility*`（7 个，降落伞/扶手/梯子）、`CoreLifeSupport*` / `CoreServiceModule*` / `CoreLanding*` / `CoreIVASpace*` 及 4 个杂项部件。
+- **补全部件提示卡、`VehicleEditor`、`SequenceList` 与 `ConsumerRole`/`EngineCycle` 词条**：
+  - 新增 `Power Generated`、`Battery Capacity`、`Power Used`、`Per Thruster`、`Role Affinity`、`Decoupler Force`、`├─ Thrust (SL)/(Vac)`、`├─ Isp (SL)/(Vac)`、`├─ Engine Cycle`、`├─ Propellant`、`Pressure-Fed`、`Gas Generator`、`BIN`、`Mixed`、`VTR-10`、`Interstage`、`Radial` 等 25 条精确词条及 `SEQUENCE `、`Grain shared with `、`< > or `、` to change variant`、` Tank Pressure`、` (grain cross-section: ` 等前缀/后缀/局部替换规则。
+- **增强 `UiTranslator` 组合匹配与安全构建**：
+  - 新增 `VehicleEditor.PartWindow.VariantLabelText` 格式（`"<PartId>  <N>/<M>"`）的部件变体名称拆分翻译支持，并在前缀匹配后优先尝试 `_exact`/`_exactIgnoreCase` 精确查找余下文本（如 `Grain shared with <PartId>`）。
+  - 更新 [tools/build.sh](tools/build.sh) 使用临时文件原子替换（`mv -f`）部署 `KSA-ZhHans.Loader.dll` 与 `0Harmony.dll`，避免游戏运行中直接覆盖映射中的 DLL。
+
 ## 0.6.1-linux.1 - 2026-12-04
 
 - **修复欢迎弹窗（`WelcomePopup`）“确定”按钮无法点击的 Bug**：

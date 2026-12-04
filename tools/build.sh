@@ -48,7 +48,9 @@ if [[ ! -f "${HARMONY_DLL}" ]]; then
     exit 1
 fi
 
-cp -f "${BUILT_DLL}" "${PROJECT_ROOT}/KSA-ZhHans.Loader.dll"
-cp -f "${HARMONY_DLL}" "${PROJECT_ROOT}/0Harmony.dll"
+cp -f "${BUILT_DLL}" "${PROJECT_ROOT}/KSA-ZhHans.Loader.dll.tmp"
+mv -f "${PROJECT_ROOT}/KSA-ZhHans.Loader.dll.tmp" "${PROJECT_ROOT}/KSA-ZhHans.Loader.dll"
+cp -f "${HARMONY_DLL}" "${PROJECT_ROOT}/0Harmony.dll.tmp"
+mv -f "${PROJECT_ROOT}/0Harmony.dll.tmp" "${PROJECT_ROOT}/0Harmony.dll"
 echo "Copied loader to: ${PROJECT_ROOT}/KSA-ZhHans.Loader.dll"
 echo "Copied Harmony to: ${PROJECT_ROOT}/0Harmony.dll"

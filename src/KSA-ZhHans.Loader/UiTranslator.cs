@@ -294,12 +294,32 @@ namespace KSAZhHans.Loader
                 }
             }
 
+            int dblSpace = text.LastIndexOf("  ", StringComparison.Ordinal);
+            if (dblSpace > 0 && IsFractionToken(text.AsSpan(dblSpace + 2)))
+            {
+                string left = text[..dblSpace];
+                if (_exact.TryGetValue(left, out string? leftTranslated) ||
+                    (left.Length >= 2 && _exactIgnoreCase.TryGetValue(left, out leftTranslated)))
+                {
+                    translated = leftTranslated + text[dblSpace..];
+                    return true;
+                }
+            }
+
             for (int i = 0; i < _prefixes.Length; i++)
             {
                 var (from, to) = _prefixes[i];
                 if (text.StartsWith(from, StringComparison.Ordinal))
                 {
-                    string rest = ApplyReplaces(ApplySuffix(text[from.Length..]));
+                    string rawRest = text[from.Length..];
+                    if (_exact.TryGetValue(rawRest, out string? exactRest) ||
+                        (rawRest.Length >= 2 && _exactIgnoreCase.TryGetValue(rawRest, out exactRest)))
+                    {
+                        translated = to + exactRest;
+                        return true;
+                    }
+
+                    string rest = ApplyReplaces(ApplySuffix(rawRest));
                     translated = to + rest;
                     return true;
                 }
@@ -355,6 +375,31 @@ namespace KSAZhHans.Loader
             }
 
             return current;
+        }
+
+        private static bool IsFractionToken(ReadOnlySpan<char> span)
+        {
+            int slash = span.IndexOf('/');
+            if (slash <= 0 || slash >= span.Length - 1)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < span.Length; i++)
+            {
+                if (i == slash)
+                {
+                    continue;
+                }
+
+                char c = span[i];
+                if (c < '0' || c > '9')
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static bool MayContainAsciiLetter(ReadOnlySpan<byte> utf8)
